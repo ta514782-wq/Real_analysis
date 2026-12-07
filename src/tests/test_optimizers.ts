@@ -1,6 +1,12 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
+  computeHighPrecisionFiniteDifferences1D,
+  computeSymbolicAndDefiniteIntegral,
+  evaluateSymbolicLimit,
+  solveOdeInitialValue,
+} from '../core/casPrecisionEngine';
+import {
   analyzeExpression,
   analyzeHessian2D,
   computeFiniteDifferences1D,
@@ -26,7 +32,8 @@ export interface VerificationTestCase {
     | 'Validation'
     | 'Differentiation'
     | 'Hessian'
-    | 'Machine Learning';
+    | 'Machine Learning'
+    | 'Real Analysis & CAS';
   passed: boolean;
   expected: string;
   actualOutput: string;
@@ -50,11 +57,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       res.finalFx < 1e-10;
     results.push({
       id: 'TEST-A',
-      name: 'Test A: f(x) = x^2, x0 = 10, alpha = 0.1',
+      name: 'Test A: f(x) = x², x₀ = 10, α = 0.1',
       category: 'Convergence',
       passed,
-      expected: 'Converge toward x* = 0 with |x| < 1e-5',
-      actualOutput: `status=${res.status}, iters=${res.totalIterations}, x_final=${res.finalX.toExponential(4)}, f(x_final)=${res.finalFx.toExponential(4)}`,
+      expected: 'Converge toward x* = 0 with |x| < 10⁻⁵',
+      actualOutput: `status=${res.status}, n=${res.totalIterations}, xₙ=${res.finalX.toExponential(4)}, f(xₙ)=${res.finalFx.toExponential(4)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -70,11 +77,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       Math.abs(resB.finalX) < 1e-5;
     results.push({
       id: 'TEST-B',
-      name: 'Test B: f(x) = x^2, x0 = 10, alpha = 0.01',
+      name: 'Test B: f(x) = x², x₀ = 10, α = 0.01',
       category: 'Convergence',
       passed,
       expected: 'Slower convergence toward 0 (more iterations than Test A)',
-      actualOutput: `status=${resB.status}, iters=${resB.totalIterations} (vs Test A: ${resA.totalIterations}), x_final=${resB.finalX.toExponential(4)}`,
+      actualOutput: `status=${resB.status}, n=${resB.totalIterations} (vs Test A: ${resA.totalIterations}), xₙ=${resB.finalX.toExponential(4)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -90,11 +97,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       Math.abs(step1 - -12) < 1e-9;
     results.push({
       id: 'TEST-C',
-      name: 'Test C: f(x) = x^2, x0 = 10, alpha = 1.1',
+      name: 'Test C: f(x) = x², x₀ = 10, α = 1.1',
       category: 'Divergence',
       passed,
-      expected: 'Oscillatory divergence: x_1 = -12, x_n -> +-infinity',
-      actualOutput: `status=${resC.status}, x_1=${step1?.toFixed(2)}, x_last=${resC.finalX.toExponential(3)} after ${resC.totalIterations} steps`,
+      expected: 'Oscillatory divergence: x₁ = −12, xₙ → ±∞',
+      actualOutput: `status=${resC.status}, x₁=${step1?.toFixed(2)}, xₙ=${resC.finalX.toExponential(3)} after ${resC.totalIterations} steps`,
       durationMs: performance.now() - t0,
     });
   }
@@ -108,11 +115,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       Math.hypot(res.finalX, res.finalY) < 1e-5;
     results.push({
       id: 'TEST-MV',
-      name: 'Multivariable GD: f(x,y) = x^2 + 2y^2 from (4, -3)',
+      name: 'Multivariable GD: f(x, y) = x² + 2y² from (4, −3)',
       category: 'Multivariable',
       passed,
-      expected: 'Converge to (0, 0) with ||grad|| <= 1e-6',
-      actualOutput: `status=${res.status}, iters=${res.totalIterations}, final=(${res.finalX.toExponential(3)}, ${res.finalY.toExponential(3)}), ||grad||=${res.finalGradNorm.toExponential(3)}`,
+      expected: 'Converge to (0, 0) with ‖∇f‖ ≤ 10⁻⁶',
+      actualOutput: `status=${res.status}, n=${res.totalIterations}, Xₙ=(${res.finalX.toExponential(3)}, ${res.finalY.toExponential(3)}), ‖∇f‖=${res.finalGradNorm.toExponential(3)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -128,11 +135,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       Math.hypot(resAdam.finalX, resAdam.finalY) < 1e-4;
     results.push({
       id: 'TEST-OPT',
-      name: 'Adam & GD on Anisotropic Valley x^2 + 10y^2',
+      name: 'Adam & GD on Anisotropic Valley x² + 10y²',
       category: 'Multivariable',
       passed,
       expected: 'Both GD and Adam converge to (0, 0)',
-      actualOutput: `GD iters=${resGD.totalIterations} (f=${resGD.finalFxy.toExponential(2)}), Adam iters=${resAdam.totalIterations} (f=${resAdam.finalFxy.toExponential(2)})`,
+      actualOutput: `GD: n=${resGD.totalIterations} (f=${resGD.finalFxy.toExponential(2)}), Adam: n=${resAdam.totalIterations} (f=${resAdam.finalFxy.toExponential(2)})`,
       durationMs: performance.now() - t0,
     });
   }
@@ -163,11 +170,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       !negAlpha.valid;
     results.push({
       id: 'TEST-VAL',
-      name: 'Input Validation: Malformed Expressions & Non-Positive Alpha',
+      name: 'Input Validation: Malformed Expressions & Non-Positive α',
       category: 'Validation',
       passed,
-      expected: 'Reject empty/unsafe expressions and alpha <= 0',
-      actualOutput: `empty=${!emptyCheck.valid}, unsafe=${!unsafeCheck.valid}, unknownSym=${!unknownVarCheck.valid}, alpha=0 rejected=${!zeroAlpha.valid}, alpha<0 rejected=${!negAlpha.valid}`,
+      expected: 'Reject empty/unsafe expressions and α ≤ 0',
+      actualOutput: `empty=${!emptyCheck.valid}, unsafe=${!unsafeCheck.valid}, unknownSym=${!unknownVarCheck.valid}, α=0 rejected=${!zeroAlpha.valid}, α<0 rejected=${!negAlpha.valid}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -182,11 +189,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const passed = symErr < 1e-12 && diff.centralError < 1e-9;
     results.push({
       id: 'TEST-DIFF',
-      name: 'Symbolic & Central Finite Difference of sin(x) + x^3 at x=1.2',
+      name: 'Symbolic & Central Finite Difference of sin(x) + x³ at x = 1.2',
       category: 'Differentiation',
       passed,
-      expected: 'Symbolic exact (< 1e-12 error), Central FD error < 1e-9 (h=1e-5)',
-      actualOutput: `symbolic=${diff.exactSymbolic.toFixed(10)}, central=${diff.central.toFixed(10)}, centralErr=${diff.centralError.toExponential(3)}`,
+      expected: 'Symbolic exact (< 10⁻¹² error), Central FD error < 10⁻⁹ (h = 10⁻⁵)',
+      actualOutput: `symbolic=${diff.exactSymbolic.toFixed(10)}, D_h=${diff.central.toFixed(10)}, err=${diff.centralError.toExponential(3)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -202,11 +209,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       hessian.definiteness === 'Indefinite (Saddle)';
     results.push({
       id: 'TEST-HESS',
-      name: 'Hessian Eigenvalues & Saddle Classification for f(x,y) = x^2 - y^2',
+      name: 'Hessian Eigenvalues & Saddle Classification for f(x, y) = x² − y²',
       category: 'Hessian',
       passed,
-      expected: 'Eigenvalues [+2, -2], Indefinite (Saddle) at (0, 0)',
-      actualOutput: `eigenvalues=[${hessian.eigenvalues[0].toFixed(2)}, ${hessian.eigenvalues[1].toFixed(2)}], class="${hessian.definiteness}"`,
+      expected: 'Eigenvalues [+2, −2], Indefinite (Saddle) at (0, 0)',
+      actualOutput: `λ=[${hessian.eigenvalues[0].toFixed(2)}, ${hessian.eigenvalues[1].toFixed(2)}], class="${hessian.definiteness}"`,
       durationMs: performance.now() - t0,
     });
   }
@@ -217,22 +224,27 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const quartic = analyzeExpression('x**4 - 2*x**2 + y**2');
     const cpts = findCriticalPoints2D(quartic, 3);
     const hasLeftMin = cpts.some(
-      (c) => Math.abs(c.x + 1) < 1e-2 && c.hessian.classification === 'Strict Local Minimum'
+      (c) =>
+        Math.abs(c.x + 1) < 1e-2 &&
+        c.hessian.classification.startsWith('Strict Local Minimum')
     );
     const hasRightMin = cpts.some(
-      (c) => Math.abs(c.x - 1) < 1e-2 && c.hessian.classification === 'Strict Local Minimum'
+      (c) =>
+        Math.abs(c.x - 1) < 1e-2 &&
+        c.hessian.classification.startsWith('Strict Local Minimum')
     );
     const hasSaddle = cpts.some(
-      (c) => Math.abs(c.x) < 1e-2 && c.hessian.classification === 'Saddle Point'
+      (c) =>
+        Math.abs(c.x) < 1e-2 && c.hessian.classification.startsWith('Saddle Point')
     );
     const passed = hasLeftMin && hasRightMin && hasSaddle;
     results.push({
       id: 'TEST-CRIT',
-      name: '2D Critical Points of Non-Convex x^4 - 2x^2 + y^2',
+      name: '2D Critical Points of Non-Convex x⁴ − 2x² + y²',
       category: 'Hessian',
       passed,
-      expected: 'Locate minima at (-1, 0), (1, 0) and saddle at (0, 0)',
-      actualOutput: `found ${cpts.length} points: ${cpts.map((c) => `(${c.x.toFixed(2)},${c.y.toFixed(2)}):${c.hessian.classification}`).join('; ')}`,
+      expected: 'Locate minima at (−1, 0), (1, 0) and saddle at (0, 0)',
+      actualOutput: `found ${cpts.length} points: ${cpts.map((c) => `(${c.x.toFixed(2)}, ${c.y.toFixed(2)}): ${c.hessian.classification}`).join('; ')}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -257,8 +269,8 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       name: 'Linear Regression from Scratch & CSV Parser (y = 2x + 1)',
       category: 'Machine Learning',
       passed,
-      expected: 'Recover slope=2.0, intercept=1.0, Val R^2 > 0.999',
-      actualOutput: `slope=${mlRes.rawWeights[0].toFixed(5)}, intercept=${mlRes.rawBias.toFixed(5)}, val_R2=${mlRes.valMetrics.r2.toFixed(6)}`,
+      expected: 'Recover w = 2.0, b = 1.0, Val R² > 0.999',
+      actualOutput: `w=${mlRes.rawWeights[0].toFixed(5)}, b=${mlRes.rawBias.toFixed(5)}, R²=${mlRes.valMetrics.r2.toFixed(6)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -270,11 +282,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const passed = res.totalIterations === 15 && res.status === 'max_iterations';
     results.push({
       id: 'TEST-LIMIT',
-      name: 'Iteration Limit Enforcement (maxIter = 15, fixed stopping)',
+      name: 'Iteration Limit Enforcement (N_max = 15, fixed stopping)',
       category: 'Validation',
       passed,
-      expected: 'Halt cleanly at exactly 15 iterations with max_iterations status',
-      actualOutput: `totalIterations=${res.totalIterations}, status=${res.status}, x_15=${res.finalX.toFixed(4)}`,
+      expected: 'Halt cleanly at exactly n = 15 with max_iterations status',
+      actualOutput: `n=${res.totalIterations}, status=${res.status}, x₁₅=${res.finalX.toFixed(4)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -295,11 +307,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const passed = maxRatioErr < 1e-12 && fdScalingRatio >= 95 && fdScalingRatio <= 105;
     results.push({
       id: 'TEST-RATE',
-      name: 'Linear Contraction Factor (1 - 2α = 0.8) & O(h^2) FD Scaling',
+      name: 'Linear Contraction Factor (1 − 2α = 0.8) & O(h²) FD Scaling',
       category: 'Convergence',
       passed,
-      expected: 'max |x_{n+1}/x_n - 0.8| < 1e-12 and E(1e-2)/E(1e-3) ≈ 100',
-      actualOutput: `maxContractionErr=${maxRatioErr.toExponential(2)}, centralFDScalingRatio=${fdScalingRatio.toFixed(2)}`,
+      expected: 'max |xₙ₊₁/xₙ − 0.8| < 10⁻¹² and E(10⁻²)/E(10⁻³) ≈ 100',
+      actualOutput: `max |Δratio|=${maxRatioErr.toExponential(2)}, E(10⁻²)/E(10⁻³)=${fdScalingRatio.toFixed(2)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -320,11 +332,11 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const passed = res.status === 'converged_grad' && dist < 1e-2 && res.finalFxy < 1e-6;
     results.push({
       id: 'TEST-ROSEN',
-      name: 'Rosenbrock Curved Valley (1-x)^2 + 5(y-x^2)^2 via Adam',
+      name: 'Rosenbrock Curved Valley (1 − x)² + 5(y − x²)² via Adam',
       category: 'Multivariable',
       passed,
-      expected: 'Converge to global min (1, 1) with ||X - (1,1)|| < 1e-2',
-      actualOutput: `status=${res.status}, iters=${res.totalIterations}, final=(${res.finalX.toFixed(4)}, ${res.finalY.toFixed(4)}), f=${res.finalFxy.toExponential(2)}`,
+      expected: 'Converge to global min (1, 1) with ‖X − (1, 1)‖ < 10⁻²',
+      actualOutput: `status=${res.status}, n=${res.totalIterations}, Xₙ=(${res.finalX.toFixed(4)}, ${res.finalY.toFixed(4)}), f=${res.finalFxy.toExponential(2)}`,
       durationMs: performance.now() - t0,
     });
   }
@@ -360,8 +372,8 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       name: 'ML Optimizer Variants (SGD, Mini-Batch, Momentum, RMSProp, Adam)',
       category: 'Machine Learning',
       passed,
-      expected: 'All 5 ML optimizer variants achieve Val R^2 > 0.99 on y = 2x + 1',
-      actualOutput: runs.map((r) => `${r.opt}:${r.r2.toFixed(4)}`).join(', '),
+      expected: 'All 5 ML optimizer variants achieve Val R² > 0.99 on y = 2x + 1',
+      actualOutput: runs.map((r) => `${r.opt}: R²=${r.r2.toFixed(4)}`).join(', '),
       durationMs: performance.now() - t0,
     });
   }
@@ -393,56 +405,73 @@ export function runAllVerificationTests(): VerificationTestCase[] {
     const passed = ridge.valMetrics.mse < unreg.valMetrics.mse && ridge.valMetrics.mse < 0.2;
     results.push({
       id: 'TEST-RIDGE',
-      name: 'L2 Ridge Penalty Reducing Degree-9 Polynomial Overfitting',
+      name: 'L₂ Ridge Penalty Reducing Degree-9 Polynomial Overfitting',
       category: 'Machine Learning',
       passed,
-      expected: 'Ridge (λ=0.05) Val MSE strictly lower than unregularized (λ=0)',
-      actualOutput: `unregValMSE=${unreg.valMetrics.mse.toFixed(4)}, ridgeValMSE=${ridge.valMetrics.mse.toFixed(4)}`,
+      expected: 'Ridge (λ = 0.05) Val MSE strictly lower than unregularized (λ = 0)',
+      actualOutput: `MSE(λ=0)=${unreg.valMetrics.mse.toFixed(4)}, MSE(λ=0.05)=${ridge.valMetrics.mse.toFixed(4)}`,
       durationMs: performance.now() - t0,
     });
   }
 
-  // Test P: Non-Differentiable Kink Behavior on f(x) = |x|
+  // Test P: Non-Differentiable Kink Behavior on f(x) = |x| (Classical vs Subgradient)
   {
     const t0 = performance.now();
-    const osc = runGradientDescent1D('abs(x)', 0.5, 0.6, 10, 1e-6);
-    const kinkHit = runGradientDescent1D('abs(x)', 0.5, 0.5, 10, 1e-6);
+    const osc = runGradientDescent1D('abs(x)', 0.5, 0.6, 10, 1e-6, 'both', 'classical');
+    const kinkHit = runGradientDescent1D('abs(x)', 0.5, 0.5, 10, 1e-6, 'both', 'classical');
+    const subHit = runGradientDescent1D('abs(x)', 0.5, 0.5, 10, 1e-6, 'both', 'subgradient');
     const passed =
       osc.status === 'max_iterations' &&
       Math.abs((osc.history[1]?.x ?? NaN) + 0.1) < 1e-12 &&
       Math.abs(osc.finalX - 0.5) < 1e-12 &&
-      kinkHit.status === 'diverged';
+      kinkHit.status === 'derivative_undefined' &&
+      Number.isNaN(kinkHit.finalGrad) &&
+      subHit.status === 'converged_grad' &&
+      Math.abs(subHit.finalX) < 1e-9 &&
+      subHit.history[subHit.history.length - 1]?.isSubgradient === true;
     results.push({
       id: 'TEST-ABS',
-      name: 'Non-Differentiable Kink Behavior: f(x) = |x| Oscillation & Kink Guard',
+      name: 'Non-Differentiable Kink f(x) = |x|: Classical Stop vs Subgradient ∂f(0) = [−1, 1]',
       category: 'Divergence',
       passed,
-      expected: '2-cycle oscillation {0.5, -0.1} on α=0.6; safe halt at x=0 kink on α=0.5',
-      actualOutput: `oscStatus=${osc.status}, x_1=${osc.history[1]?.x.toFixed(1)}, x_10=${osc.finalX.toFixed(1)}; kinkStatus=${kinkHit.status}`,
+      expected: 'Classical halts (derivative undefined at x = 0); Subgradient converges via g = 0 ∈ ∂f(0)',
+      actualOutput: `osc=${osc.status}, classical=${kinkHit.status}, subgrad=${subHit.status} (x=${subHit.finalX.toFixed(4)})`,
       durationMs: performance.now() - t0,
     });
   }
 
-  // Test Q: Audit Regression — Domain Guard, Tangent Root (x-1)^3 & Saddle Roll
+  // Test Q: Audit Regression — Domain Guard, Partial Grid Coverage, Tangent Root (x-1)^3, Scale-Invariance & Degenerate Hessian
   {
     const t0 = performance.now();
     const outHess = analyzeHessian2D(analyzeExpression('sqrt(x) + y^2'), -1, 0);
     const outGrid = scanGridConvexity2D(analyzeExpression('log(x - 100) + y^2'), 3, 5);
+    const partialGrid = scanGridConvexity2D(analyzeExpression('log(x) + y^2'), 3, 7);
     const tangentPts = findStationaryPoints1D(analyzeExpression('(x - 1)^3'), -3, 3, 400);
     const saddleRoll = runGradientDescent2D('x^4 - 2*x^2 + y^2', 0.01, 0, 0.05, 20, 1e-6, 'gd');
+    const tiny1D = findStationaryPoints1D(analyzeExpression('1e-12 * x^2'), -2, 2, 400);
+    const tiny2DHess = analyzeHessian2D(analyzeExpression('1e-12 * x^2 + 1e-12 * y^2'), 0, 0);
+    const degenHess = analyzeHessian2D(analyzeExpression('x^4 + y^4'), 0, 0);
     const passed =
       outHess.definiteness === 'Undefined / Out of Domain' &&
       outGrid.globalClassification === 'Undefined on Grid' &&
+      partialGrid.invalidCount > 0 &&
+      partialGrid.validCount > 0 &&
+      (partialGrid.globalClassification === 'Insufficient Domain Coverage' ||
+        partialGrid.globalClassification === 'Partially Undefined on Grid') &&
       tangentPts.some((p) => Math.abs(p.x - 1) < 1e-3) &&
       saddleRoll.status === 'max_iterations' &&
-      saddleRoll.finalFxy < saddleRoll.history[0].fxy;
+      saddleRoll.finalFxy < saddleRoll.history[0].fxy &&
+      tiny1D[0]?.classification === 'Local Minimum' &&
+      tiny2DHess.definiteness === 'Positive Definite' &&
+      degenHess.definiteness === 'Zero / Degenerate' &&
+      degenHess.classification === 'Inconclusive — Higher-Order or Sign Test Required';
     results.push({
       id: 'TEST-AUDIT-DOMAIN',
-      name: 'Audit Regression: Out-of-Domain Hessian, Tangent Root & Saddle Descent',
+      name: 'Audit Regression: Partial Domain Grid, Scale-Aware Tolerances & Degenerate Hessian',
       category: 'Hessian',
       passed,
-      expected: 'Traps NaN domain cleanly; finds x*=1 of (x-1)^3; saddle downhill not diverged',
-      actualOutput: `hess="${outHess.definiteness}", grid="${outGrid.globalClassification}", rootX=${tangentPts[0]?.x.toFixed(4) ?? 'none'}, saddleStatus=${saddleRoll.status}`,
+      expected: 'Partial domain rejects global claim; 10⁻¹²·x² classifies Local Minimum; H = 0 is Inconclusive',
+      actualOutput: `partial="${partialGrid.globalClassification}" (${partialGrid.validCount}/${partialGrid.totalCount}), 10⁻¹²x²="${tiny1D[0]?.classification ?? 'none'}", H=0: "${degenHess.classification}"`,
       durationMs: performance.now() - t0,
     });
   }
@@ -485,11 +514,267 @@ export function runAllVerificationTests(): VerificationTestCase[] {
       pdfBytes.byteLength > 500;
     results.push({
       id: 'TEST-AUDIT-ML-PDF',
-      name: 'Audit Regression: ML Epoch GradNorm, λ<0 Guard & Binary PDF Export',
+      name: 'Audit Regression: ML Epoch ‖∇L‖, λ < 0 Guard & Binary PDF Export',
       category: 'Machine Learning',
       passed,
-      expected: 'Non-zero final gradNorm on unconverged run, λ<0 rejected, valid %PDF- binary',
-      actualOutput: `finalGrad=${finalEpochGrad.toFixed(3)}, negLambdaRejected=${negLambdaRejected}, pdf=${pdfHeader} (${pdfBytes.byteLength}B)`,
+      expected: 'Non-zero final ‖∇L‖ on unconverged run, λ < 0 rejected, valid %PDF− binary',
+      actualOutput: `‖∇L‖=${finalEpochGrad.toFixed(3)}, λ<0 rejected=${negLambdaRejected}, pdf=${pdfHeader} (${pdfBytes.byteLength} B)`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test S: Cubic Stationary Inflection Point f(x) = x^3
+  {
+    const t0 = performance.now();
+    const analysis = analyzeExpression('x^3');
+    const pts = findStationaryPoints1D(analysis, -2, 2, 400);
+    const originPt = pts.find((p) => Math.abs(p.x) < 1e-3);
+    const gdRight = runGradientDescent1D('x^3', 1, 0.1, 80, 1e-5);
+    const gdLeft = runGradientDescent1D('x^3', -1, 0.1, 40, 1e-5);
+    const passed =
+      originPt?.classification === "Inflection Point (f''=0)" &&
+      gdRight.finalX >= 0 &&
+      gdRight.finalX < 0.2 &&
+      gdLeft.status === 'diverged' &&
+      gdLeft.finalX < -10;
+    results.push({
+      id: 'TEST-X3',
+      name: "Cubic Inflection Behavior: f(x) = x³ (f''(0) = 0 Inflection & One-Sided Divergence)",
+      category: 'Divergence',
+      passed,
+      expected: 'x* = 0 classified Inflection Point; x₀ = 1 descends → 0; x₀ = −1 diverges → −∞',
+      actualOutput: `class="${originPt?.classification ?? 'none'}", GD(1)=${gdRight.finalX.toFixed(4)}, GD(−1)=${gdLeft.status} (x=${gdLeft.finalX.toExponential(2)})`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test T: Quartic Higher-Order Minimum f(x) = x^4 (must NOT be misclassified as Inflection)
+  {
+    const t0 = performance.now();
+    const analysis = analyzeExpression('x^4');
+    const pts = findStationaryPoints1D(analysis, -2, 2, 400);
+    const originPt = pts.find((p) => Math.abs(p.x) < 1e-3);
+    const gd = runGradientDescent1D('x^4', 1.2, 0.08, 1000, 1e-5);
+    const passed =
+      originPt?.classification === 'Local Minimum (Higher-Order)' &&
+      Math.abs(gd.finalX) < 0.05 &&
+      gd.finalFx < 1e-5;
+    results.push({
+      id: 'TEST-X4',
+      name: "Quartic Minimum Test: f(x) = x⁴ (f''(0) = 0 Higher-Order Local Minimum)",
+      category: 'Convergence',
+      passed,
+      expected: 'x* = 0 classified Local Minimum (Higher-Order), NOT inflection; GD descends → 0',
+      actualOutput: `class="${originPt?.classification ?? 'none'}", xₙ=${gd.finalX.toFixed(4)}, f=${gd.finalFx.toExponential(2)}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test U: Concave Dome f(x) = -x^2 (Local Maximum & Gradient Descent Instability)
+  {
+    const t0 = performance.now();
+    const analysis = analyzeExpression('-x^2');
+    const pts = findStationaryPoints1D(analysis, -2, 2, 400);
+    const originPt = pts.find((p) => Math.abs(p.x) < 1e-3);
+    const gdAway = runGradientDescent1D('-x^2', 0.5, 0.1, 80, 1e-6);
+    const gdExact = runGradientDescent1D('-x^2', 0, 0.1, 20, 1e-6);
+    const passed =
+      originPt?.classification === 'Local Maximum' &&
+      gdAway.status === 'diverged' &&
+      Math.abs(gdAway.finalX) > 10 &&
+      gdExact.status === 'converged_grad' &&
+      gdExact.totalIterations === 0;
+    results.push({
+      id: 'TEST-NEG-X2',
+      name: 'Concave Maximum: f(x) = −x² (Local Maximum & Divergence Away from 0)',
+      category: 'Divergence',
+      passed,
+      expected: 'x* = 0 Local Maximum; GD from x₀ = 0.5 diverges; x₀ = 0 converges at n = 0',
+      actualOutput: `class="${originPt?.classification ?? 'none'}", GD(0.5)=${gdAway.status} (x=${gdAway.finalX.toExponential(2)}), GD(0)=${gdExact.status}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test V: Identical-Start Benchmark on x^2 + y^2 & Saddle Behavior on x^2 - y^2
+  {
+    const t0 = performance.now();
+    const algos = ['gd', 'momentum', 'rmsprop', 'adam'] as const;
+    const bowlRuns = algos.map((algo) =>
+      runGradientDescent2D('x^2 + y^2', 3, -2, 0.15, 250, 1e-4, algo)
+    );
+    const allBowlConverged = bowlRuns.every(
+      (r) =>
+        (r.status === 'converged_grad' || r.status === 'converged_step') &&
+        Math.hypot(r.finalX, r.finalY) < 1e-3
+    );
+    const saddleRun = runGradientDescent2D('x^2 - y^2', 1.0, 0.2, 0.1, 60, 1e-6, 'gd');
+    const passed =
+      allBowlConverged &&
+      Math.abs(saddleRun.finalX) < 1e-3 &&
+      Math.abs(saddleRun.finalY) > 10 &&
+      saddleRun.status === 'diverged';
+    results.push({
+      id: 'TEST-X2Y2-SADDLE',
+      name: 'Fair 4-Optimizer Benchmark on x² + y² & Unstable Saddle Axis on x² − y²',
+      category: 'Multivariable',
+      passed,
+      expected: 'All 4 optimizers converge on x² + y²; x² − y² contracts x → 0 while y diverges',
+      actualOutput: `bowl n=[${bowlRuns.map((r) => `${r.algorithm}:${r.totalIterations}`).join(', ')}], saddle=(${saddleRun.finalX.toExponential(2)}, ${saddleRun.finalY.toExponential(2)}) ${saddleRun.status}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test W: Undefined Domains, Syntax Guards & RFC-4180 CSV Edge Cases
+  {
+    const t0 = performance.now();
+    const divZeroRun = runGradientDescent1D('1 / x', 0, 0.1, 10, 1e-6);
+    const logNegRun = runGradientDescent1D('log(x)', -2, 0.1, 10, 1e-6);
+    const badSyntax = validateExpression('x +* 2');
+    const emptyParens = validateExpression('()');
+    const quotedCsv = parseCsvDataset(
+      '"city, state",x,y\n"Austin, TX",1,3\n"Dallas, TX",2,5\n"Waco, TX",3,NA\n"El Paso, TX",4,9\n"Plano, TX",5,11',
+      'quoted.csv'
+    );
+    let smallCsvRejected = false;
+    try {
+      parseCsvDataset('x,y\n1,2\n2,4', 'too_small.csv');
+    } catch {
+      smallCsvRejected = true;
+    }
+    const passed =
+      divZeroRun.status === 'numerical_error' &&
+      logNegRun.status === 'numerical_error' &&
+      !badSyntax.valid &&
+      !emptyParens.valid &&
+      quotedCsv.headers.length === 2 &&
+      quotedCsv.rows.length === 4 &&
+      (quotedCsv.warnings?.length ?? 0) >= 2 &&
+      smallCsvRejected;
+    results.push({
+      id: 'TEST-EDGE-CSV',
+      name: 'Edge Cases: Undefined Domains, Malformed Syntax & RFC-4180 Quoted CSV Validation',
+      category: 'Validation',
+      passed,
+      expected: 'Domain traps numerical_error, bad syntax rejected, quoted/NA CSV parsed cleanly, < 4 rows rejected',
+      actualOutput: `1/0=${divZeroRun.status}, ln(−2)=${logNegRun.status}, badSyntax=${!badSyntax.valid}, quotedRows=${quotedCsv.rows.length} (warnings=${quotedCsv.warnings?.length ?? 0}), smallRejected=${smallCsvRejected}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test X: Symbolic Limits (0/0 L'Hopital & Asymptotic Limit at Infinity)
+  {
+    const t0 = performance.now();
+    const sinc = evaluateSymbolicLimit('sin(x) / x', '0');
+    const infLim = evaluateSymbolicLimit('(3*x^2 + 1) / (x^2 - 4)', 'inf');
+    const passed =
+      sinc.status === 'Exists (Finite)' &&
+      Math.abs(Number(sinc.limitValue) - 1) < 1e-6 &&
+      sinc.lhopitalSteps.length > 0 &&
+      infLim.status === 'Exists (Finite)' &&
+      Math.abs(Number(infLim.limitValue) - 3) < 1e-3;
+    results.push({
+      id: 'TEST-LIM',
+      name: "Symbolic Limits: L'Hôpital sin(x)/x → 1 & Rational Asymptote → 3",
+      category: 'Real Analysis & CAS',
+      passed,
+      expected: "lim_{x→0} sin(x)/x = 1 via L'Hôpital; lim_{x→∞} (3x² + 1)/(x² − 4) = 3",
+      actualOutput: `sinc=${sinc.limitValue} (${sinc.lhopitalSteps.length} step), asymptote=${infLim.limitValue}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test Y: Sequence Convergence Cutoff N(eps) & Cauchy Contractive Tail Bound
+  {
+    const t0 = performance.now();
+    const x0 = 10;
+    const alpha = 0.1;
+    const eps = 0.05;
+    const r = 1 - 2 * alpha; // 0.8
+    const analyticalN = Math.ceil(Math.log(eps / Math.abs(x0)) / Math.log(Math.abs(r)));
+    const sim = runGradientDescent1D('x^2', x0, alpha, analyticalN + 5, 1e-12, 'fixed');
+    const valAtN = Math.abs(sim.history[analyticalN]?.x ?? Infinity);
+    const valBeforeN = Math.abs(sim.history[analyticalN - 1]?.x ?? 0);
+    const tailBound = (Math.pow(Math.abs(r), analyticalN) / (1 - Math.abs(r))) * Math.abs(sim.history[1].x - sim.history[0].x);
+    const gapMN = Math.abs((sim.history[analyticalN + 5]?.x ?? 0) - (sim.history[analyticalN]?.x ?? 0));
+    const passed =
+      analyticalN === 24 &&
+      valAtN < eps &&
+      valBeforeN >= eps &&
+      gapMN <= tailBound + 1e-12;
+    results.push({
+      id: 'TEST-SEQ',
+      name: 'Sequence Cutoff N(ε) & Cauchy Tail Bound on xₙ = (0.8)ⁿ · 10',
+      category: 'Real Analysis & CAS',
+      passed,
+      expected: 'Exact cutoff N(0.05) = 24 with |x₂₄| < 0.05 ≤ |x₂₃| and |x₂₉ − x₂₄| ≤ Cauchy tail bound',
+      actualOutput: `N = ${analyticalN}, |xₙ| = ${valAtN.toFixed(5)}, |xₙ₋₁| = ${valBeforeN.toFixed(5)}, |xₘ − xₙ| = ${gapMN.toExponential(2)} ≤ ${tailBound.toExponential(2)}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test Z: Taylor Polynomial Degree k=3 Accuracy & Lagrange Remainder Envelope
+  {
+    const t0 = performance.now();
+    const x0 = 0;
+    const xEval = 0.6;
+    const exact = Math.sin(xEval);
+    // Degree 3 Maclaurin polynomial of sin(x): x - x^3 / 6; M_4 = sup |sin^(4)| = 1
+    const poly3 = xEval - Math.pow(xEval, 3) / 6;
+    const observedErr = Math.abs(exact - poly3);
+    const lagrangeBound = Math.pow(Math.abs(xEval - x0), 4) / 24;
+    const passed = observedErr <= lagrangeBound + 1e-12 && observedErr < 0.006;
+    results.push({
+      id: 'TEST-TAYLOR',
+      name: 'Taylor Polynomial T₃(x) for sin(x) & Lagrange Remainder Bound',
+      category: 'Real Analysis & CAS',
+      passed,
+      expected: '|sin(0.6) − T₃(0.6)| ≤ (0.6)⁴ / 4! = 0.0054',
+      actualOutput: `|R₃(0.6)|=${observedErr.toExponential(3)} ≤ Lagrange bound=${lagrangeBound.toExponential(3)}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test AA: Symbolic Integration FTC & RK4 ODE Solver Accuracy
+  {
+    const t0 = performance.now();
+    const integral = computeSymbolicAndDefiniteIntegral('x^2', 0, 3);
+    const ode = solveOdeInitialValue('y', 0, 1, 1, 50);
+    const rk4Err = Math.abs(ode.finalY_RK4 - Math.E);
+    const eulerErr = Math.abs(ode.finalY_Euler - Math.E);
+    const passed =
+      integral.hasClosedForm &&
+      integral.verifiedByDifferentiation &&
+      Math.abs((integral.definiteSymbolic ?? 0) - 9) < 1e-8 &&
+      rk4Err < 1e-5 &&
+      rk4Err < eulerErr;
+    results.push({
+      id: 'TEST-INT-ODE',
+      name: "Definite Integral ∫₀³ x² dx = 9 & RK4 vs Euler on y' = y, y(0) = 1",
+      category: 'Real Analysis & CAS',
+      passed,
+      expected: 'FTC ∫₀³ x² dx = 9.000000; RK4 y(1) ≈ e with err < 10⁻⁵ (< Euler err)',
+      actualOutput: `∫₀³ x² dx=${integral.definiteSymbolic?.toFixed(6)}, err_RK4=${rk4Err.toExponential(2)} < err_Euler=${eulerErr.toExponential(2)}`,
+      durationMs: performance.now() - t0,
+    });
+  }
+
+  // Test AB: 64-Digit BigNumber Finite Difference Avoiding Float64 Cancellation
+  {
+    const t0 = performance.now();
+    const pts = computeHighPrecisionFiniteDifferences1D('x^3', 2, [-16]);
+    const pt = pts[0];
+    const passed =
+      Boolean(pt) &&
+      pt.domainValid &&
+      pt.bigCentralErr < 1e-25 &&
+      pt.floatCentralErr > 1e-3;
+    results.push({
+      id: 'TEST-BIGNUM',
+      name: '64-Digit BigNumber vs IEEE-754 Float64 Cancellation at h = 10⁻¹⁶',
+      category: 'Real Analysis & CAS',
+      passed,
+      expected: 'BigNumber central FD error < 10⁻²⁵ while Float64 suffers cancellation (> 10⁻³)',
+      actualOutput: `err_BigNumber=${pt?.bigCentralErr.toExponential(2)}, err_Float64=${pt?.floatCentralErr.toExponential(2)}`,
       durationMs: performance.now() - t0,
     });
   }

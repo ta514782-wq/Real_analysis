@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
@@ -70,7 +71,59 @@ function classify2DRegime(res: GradientDescentResult2D): RegimeClassification {
   return {
     label: '● Stable Convergence',
     tone: 'emerald',
-    note: 'Norm ||∇f|| contracted below stopping tolerance.',
+    note: 'Norm ‖∇f‖ contracted below stopping tolerance.',
+  };
+}
+
+interface EmpiricalTailSummary {
+  tailRatioText: string;
+  empiricalSlopeText: string;
+  interpretation: string;
+}
+
+/**
+ * Estimates consecutive error decay ratios strictly over monotonically decreasing
+ * converged tails without ever claiming a formal asymptotic proof from finite steps.
+ */
+function estimateEmpiricalTailRate(errors: number[], status: string): EmpiricalTailSummary {
+  if (!status.startsWith('converged')) {
+    return {
+      tailRatioText: 'N/A',
+      empiricalSlopeText: 'N/A',
+      interpretation: 'Inconclusive — sequence did not reach convergence tolerance within budget.',
+    };
+  }
+  const clean = errors.filter((e) => Number.isFinite(e) && e > 1e-13);
+  if (clean.length < 5) {
+    return {
+      tailRatioText: 'Too few steps',
+      empiricalSlopeText: 'N/A',
+      interpretation: 'Too few finite tail points above 1e-13 for ratio estimation.',
+    };
+  }
+  const tail = clean.slice(-6);
+  const ratios: number[] = [];
+  for (let i = 1; i < tail.length; i++) {
+    const r = tail[i] / tail[i - 1];
+    if (!Number.isFinite(r) || r >= 1.0) {
+      return {
+        tailRatioText: 'Non-monotonic',
+        empiricalSlopeText: 'Inconclusive',
+        interpretation:
+          'Empirical tail errors are non-monotonic; no reliable finite decay ratio can be quoted.',
+      };
+    }
+    ratios.push(r);
+  }
+  const avgRatio = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+  const logSlope = Math.log10(avgRatio);
+  return {
+    tailRatioText: `≈ ${avgRatio.toFixed(4)}`,
+    empiricalSlopeText: `${logSlope.toFixed(3)} dec/iter`,
+    interpretation:
+      avgRatio < 0.99
+        ? 'Numerical tail consistent with linear contraction (empirical observation only).'
+        : 'Very slow tail decay (near-sublinear finite behavior; not an asymptotic proof).',
   };
 }
 
@@ -90,6 +143,15 @@ export function ConvergenceAnalyzerView() {
   const [alphasInput, setAlphasInput] = useState('0.01, 0.1, 0.9, 1.1');
   const [maxIter, setMaxIter] = useState(120);
   const [tolerance, setTolerance] = useState(1e-6);
+
+  function resetDefaults() {
+    setExprInput('x**2');
+    setX0Input('10');
+    setY0Input('0');
+    setAlphasInput('0.01, 0.1, 0.9, 1.1');
+    setMaxIter(120);
+    setTolerance(1e-6);
+  }
 
   const parsedExpr = useMemo(() => {
     try {
@@ -129,21 +191,31 @@ export function ConvergenceAnalyzerView() {
         const color = SERIES_COLORS[idx % SERIES_COLORS.length];
         if (parsedExpr.data!.dimension === 1) {
           const res = runGradientDescent1D(exprInput, x0, alpha, maxIter, tolerance);
+          const tailRate = estimateEmpiricalTailRate(
+            res.history.map((h) => h.absGrad),
+            res.status
+          );
           return {
             dim: 1 as const,
             alpha,
             color,
             res,
             regime: classify1DRegime(res),
+            tailRate,
           };
         }
         const res = runGradientDescent2D(exprInput, x0, y0, alpha, maxIter, tolerance, 'gd');
+        const tailRate = estimateEmpiricalTailRate(
+          res.history.map((h) => h.gradNorm),
+          res.status
+        );
         return {
           dim: 2 as const,
           alpha,
           color,
           res,
           regime: classify2DRegime(res),
+          tailRate,
         };
       });
       return { experiments: items, simError: null as string | null };
@@ -225,13 +297,13 @@ export function ConvergenceAnalyzerView() {
         title: {
           text:
             parsedExpr.data?.dimension === 1
-              ? 'Iterate Sequence x_n vs Iteration n (First 60 Steps)'
-              : 'Objective Sequence f(X_n) vs Iteration n (First 60 Steps)',
+              ? 'Iterate Sequence xₙ vs Iteration n (First 60 Steps)'
+              : 'Objective Sequence f(Xₙ) vs Iteration n (First 60 Steps)',
           font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Iteration n' } },
         yaxis: {
-          title: { text: parsedExpr.data?.dimension === 1 ? 'x_n' : 'f(X_n)' },
+          title: { text: parsedExpr.data?.dimension === 1 ? 'xₙ' : 'f(Xₙ)' },
         },
       },
     };
@@ -265,11 +337,11 @@ export function ConvergenceAnalyzerView() {
       data: traces,
       layout: {
         title: {
-          text: 'Log-Scale Gradient Norm ||∇f(X_n)|| Convergence Rate',
+          text: 'Log-Scale Gradient Norm ‖∇f(Xₙ)‖ Convergence Rate',
           font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Iteration n' } },
-        yaxis: { title: { text: '||∇f||' }, type: 'log' },
+        yaxis: { title: { text: '‖∇f‖' }, type: 'log' },
       },
     };
   }, [experiments]);
@@ -284,13 +356,25 @@ export function ConvergenceAnalyzerView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Configuration */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5">
-          <h2 className="font-display text-base font-semibold text-slate-100">
-            Module 5 · Convergence & Learning Rate Analyzer
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Compare learning rates, initial points, and tolerances to observe contraction, oscillation, and divergence.
-          </p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                Module 5 · Convergence &amp; Learning Rate Analyzer
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Compare learning rates, initial points, and tolerances to observe contraction, oscillation, and divergence.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={resetDefaults}
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
 
           <div className="mt-4 grid grid-cols-2 gap-1.5">
             {PRESET_OBJECTIVES.map((p) => (
@@ -303,10 +387,10 @@ export function ConvergenceAnalyzerView() {
                   setY0Input(String(p.y0));
                   setAlphasInput(p.alphas);
                 }}
-                className={`truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
+                className={`min-h-[36px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
                   exprInput === p.expr
-                    ? 'border-cyan-500/60 bg-cyan-500/10 text-cyan-300'
-                    : 'border-slate-800 bg-[#0B0F17] text-slate-300 hover:border-slate-700 hover:text-slate-100'
+                    ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                 }`}
               >
                 {p.label}
@@ -316,7 +400,7 @@ export function ConvergenceAnalyzerView() {
 
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="m5-expr" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="m5-expr" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Objective Function
               </label>
               <input
@@ -324,12 +408,12 @@ export function ConvergenceAnalyzerView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label htmlFor="m5-alphas" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="m5-alphas" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Learning Rates α (comma-separated, up to 5)
               </label>
               <input
@@ -338,13 +422,13 @@ export function ConvergenceAnalyzerView() {
                 value={alphasInput}
                 onChange={(e) => setAlphasInput(e.target.value)}
                 placeholder="0.01, 0.1, 0.9, 1.1"
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="m5-x0" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m5-x0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Initial x₀
                 </label>
                 <input
@@ -353,12 +437,12 @@ export function ConvergenceAnalyzerView() {
                   step="any"
                   value={x0Input}
                   onChange={(e) => setX0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
               {parsedExpr.data?.dimension === 2 && (
                 <div>
-                  <label htmlFor="m5-y0" className="block text-xs font-medium text-slate-300">
+                  <label htmlFor="m5-y0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Initial y₀
                   </label>
                   <input
@@ -367,12 +451,12 @@ export function ConvergenceAnalyzerView() {
                     step="any"
                     value={y0Input}
                     onChange={(e) => setY0Input(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                   />
                 </div>
               )}
               <div>
-                <label htmlFor="m5-maxiter" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m5-maxiter" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Max Iterations
                 </label>
                 <input
@@ -382,11 +466,11 @@ export function ConvergenceAnalyzerView() {
                   max={2000}
                   value={maxIter}
                   onChange={(e) => setMaxIter(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
               <div>
-                <label htmlFor="m5-tol" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m5-tol" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Tolerance ε
                 </label>
                 <input
@@ -395,31 +479,34 @@ export function ConvergenceAnalyzerView() {
                   step="any"
                   value={tolerance}
                   onChange={(e) => setTolerance(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Real Analysis Caution Box */}
-        <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5 space-y-2.5 text-xs leading-relaxed text-slate-300">
-          <h3 className="font-display text-sm font-semibold text-slate-100">
-            Real Analysis Convergence Principles
+        {/* Real Analysis Caution & Formal Rates Box */}
+        <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-300">
+          <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Formal Convergence Rate Classes
           </h3>
-          <div className="rounded border border-slate-800 bg-[#0B0F17] p-3">
-            <MathTex block tex="x_{n+1} = (1 - 2\alpha)x_n \implies x_n = (1 - 2\alpha)^n x_0" />
+          <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div>
+              <span className="font-semibold text-amber-700 dark:text-amber-300">Sublinear O(1/n):</span> Convex, L-smooth (<span className="font-mono">0 &lt; α ≤ 1/L</span>).
+              <MathTex block tex="f(x_n) - f(x^*) \le \frac{\|x_0 - x^*\|^2}{2\alpha n}" />
+            </div>
+            <div>
+              <span className="font-semibold text-emerald-700 dark:text-emerald-300">Linear (Geometric):</span> μ-Strongly Convex &amp; L-smooth (<span className="font-mono">0 &lt; α &lt; 2/L</span>).
+              <MathTex block tex="e_{n+1} \le q\, e_n,\quad 0 < q < 1 \quad (\text{on } x^2,\ q = |1 - 2\alpha|)" />
+            </div>
+            <div>
+              <span className="font-semibold text-cyan-700 dark:text-cyan-300">Quadratic (Newton):</span> <span className="font-mono">f ∈ C²</span>, non-degenerate <span className="font-mono">H(x*) ≻ 0</span>.
+              <MathTex block tex="e_{n+1} \le C\, e_n^2" />
+            </div>
           </div>
-          <p>
-            For <span className="font-mono text-cyan-300">f(x) = x²</span>, the sequence converges to{' '}
-            <span className="font-mono">0</span> for every finite <span className="font-mono">x₀</span>{' '}
-            if and only if <span className="font-mono">|1 - 2α| &lt; 1</span> (that is,{' '}
-            <span className="font-mono">0 &lt; α &lt; 1</span>). For{' '}
-            <span className="font-mono">0.5 &lt; α &lt; 1</span>, iterates oscillate across zero while converging; for{' '}
-            <span className="font-mono">α &gt; 1</span>, the sequence diverges.
-          </p>
-          <p className="text-slate-400">
-            General Gradient Descent is <span className="text-slate-200 font-medium">not guaranteed to converge</span> for arbitrary functions, non-Lipschitz gradients, or poor initialization. Any effective learning rate below is supported solely by numerical experiments on the chosen function.
+          <p className="text-slate-600 dark:text-slate-400">
+            Observed step ratios in the table are finite numerical diagnostics only—proving an asymptotic convergence class requires analytic curvature bounds (<span className="font-mono">μ, L</span>) on the whole domain.
           </p>
         </div>
       </div>
@@ -427,7 +514,7 @@ export function ConvergenceAnalyzerView() {
       {/* Right Stage */}
       <div className="space-y-5 xl:col-span-8">
         {(parsedExpr.error || simError) && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
+          <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
             <span className="font-mono font-semibold">✖ Validation Error: </span>
             {parsedExpr.error ?? simError}
           </div>
@@ -482,34 +569,36 @@ export function ConvergenceAnalyzerView() {
             </div>
 
             {/* Learning Rate Regime Table */}
-            <div className="rounded-lg border border-slate-800 bg-[#0F141D]">
-              <div className="border-b border-slate-800 px-4 py-3">
-                <h3 className="font-display text-sm font-semibold text-slate-100">
-                  Sequence Limit & Regime Comparison
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Sequence Limit, Regime &amp; Empirical Tail Ratio Comparison
                 </h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="bg-[#0B0F17] text-slate-400">
+                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">α</th>
                       <th className="px-4 py-2.5 font-medium">Regime</th>
                       <th className="px-4 py-2.5 font-medium">Iters</th>
                       <th className="px-4 py-2.5 font-medium">Final Point</th>
                       <th className="px-4 py-2.5 font-medium">Final Loss</th>
+                      <th className="px-4 py-2.5 font-medium">Tail eₙ₊₁/eₙ</th>
                       <th className="px-4 py-2.5 font-medium">Observation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                  <tbody className="divide-y divide-slate-200/80 text-slate-800 dark:divide-slate-800/80 dark:text-slate-200">
                     {experiments.map((exp) => {
                       const toneCls =
                         exp.regime.tone === 'emerald'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : exp.regime.tone === 'rose'
-                          ? 'text-rose-400'
-                          : 'text-amber-400';
+                          ? 'text-rose-700 dark:text-rose-400'
+                          : 'text-amber-700 dark:text-amber-400';
+                      const finalLoss = exp.dim === 1 ? exp.res.finalFx : exp.res.finalFxy;
                       return (
-                        <tr key={exp.alpha} className="hover:bg-slate-800/30">
+                        <tr key={exp.alpha} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                           <td className="px-4 py-2.5 font-semibold" style={{ color: exp.color }}>
                             {exp.alpha}
                           </td>
@@ -519,14 +608,27 @@ export function ConvergenceAnalyzerView() {
                           <td className="px-4 py-2.5">{exp.res.totalIterations}</td>
                           <td className="px-4 py-2.5">
                             {exp.dim === 1
-                              ? exp.res.finalX.toExponential(3)
-                              : `(${exp.res.finalX.toFixed(3)}, ${exp.res.finalY.toFixed(3)})`}
+                              ? Number.isFinite(exp.res.finalX)
+                                ? exp.res.finalX.toExponential(3)
+                                : 'Non-finite'
+                              : Number.isFinite(exp.res.finalX) && Number.isFinite(exp.res.finalY)
+                              ? `(${exp.res.finalX.toFixed(3)}, ${exp.res.finalY.toFixed(3)})`
+                              : 'Non-finite'}
                           </td>
                           <td className="px-4 py-2.5">
-                            {(exp.dim === 1 ? exp.res.finalFx : exp.res.finalFxy).toExponential(3)}
+                            {Number.isFinite(finalLoss) ? finalLoss.toExponential(3) : 'Non-finite'}
                           </td>
-                          <td className="px-4 py-2.5 font-sans text-slate-400">
-                            {exp.regime.note}
+                          <td className="px-4 py-2.5">
+                            <div>{exp.tailRate.tailRatioText}</div>
+                            <div className="text-[11px] text-slate-500">
+                              {exp.tailRate.empiricalSlopeText}
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5 font-sans text-slate-600 dark:text-slate-400">
+                            <div>{exp.regime.note}</div>
+                            <div className="mt-0.5 text-[11px] text-slate-500">
+                              {exp.tailRate.interpretation}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -538,34 +640,44 @@ export function ConvergenceAnalyzerView() {
 
             {/* Tolerance Sensitivity */}
             {toleranceSensitivity.length > 0 && (
-              <div className="rounded-lg border border-slate-800 bg-[#0F141D]">
-                <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-                  <h3 className="font-display text-sm font-semibold text-slate-100">
+              <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Stopping Tolerance Sensitivity (α = {toleranceSensitivity[0].alpha})
                   </h3>
-                  <span className="font-mono text-xs text-slate-400">
+                  <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                     Max 1,000 iterations
                   </span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-mono text-xs tabular-nums">
-                    <thead className="bg-[#0B0F17] text-slate-400">
+                    <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
                       <tr>
                         <th className="px-4 py-2.5 font-medium">Tolerance ε</th>
                         <th className="px-4 py-2.5 font-medium">Iterations Needed</th>
                         <th className="px-4 py-2.5 font-medium">Final f(X*)</th>
-                        <th className="px-4 py-2.5 font-medium">Final ||∇f||</th>
+                        <th className="px-4 py-2.5 font-medium">Final ‖∇f‖</th>
                         <th className="px-4 py-2.5 font-medium">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                    <tbody className="divide-y divide-slate-200/80 text-slate-800 dark:divide-slate-800/80 dark:text-slate-200">
                       {toleranceSensitivity.map((row) => (
-                        <tr key={row.tol} className="hover:bg-slate-800/30">
-                          <td className="px-4 py-2">{row.tol.toExponential(0)}</td>
-                          <td className="px-4 py-2 text-cyan-300">{row.iters}</td>
+                        <tr key={row.tol} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                          <td className="px-4 py-2">
+                            {row.tol === 1e-2
+                              ? '10⁻²'
+                              : row.tol === 1e-4
+                              ? '10⁻⁴'
+                              : row.tol === 1e-6
+                              ? '10⁻⁶'
+                              : row.tol === 1e-8
+                              ? '10⁻⁸'
+                              : row.tol.toExponential(0)}
+                          </td>
+                          <td className="px-4 py-2 text-cyan-700 dark:text-cyan-300">{row.iters}</td>
                           <td className="px-4 py-2">{row.finalVal.toExponential(3)}</td>
                           <td className="px-4 py-2">{row.finalGrad.toExponential(3)}</td>
-                          <td className="px-4 py-2 font-sans text-slate-300">{row.status}</td>
+                          <td className="px-4 py-2 font-sans text-slate-700 dark:text-slate-300">{row.status}</td>
                         </tr>
                       ))}
                     </tbody>

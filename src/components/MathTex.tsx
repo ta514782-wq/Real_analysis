@@ -23,7 +23,7 @@ export function MathTex({ tex, block = false, className = '' }: MathTexProps) {
   if (block) {
     return (
       <div
-        className={`overflow-x-auto py-1 text-slate-100 ${className}`}
+        className={`overflow-x-auto py-1 text-slate-900 dark:text-slate-100 ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -31,7 +31,7 @@ export function MathTex({ tex, block = false, className = '' }: MathTexProps) {
 
   return (
     <span
-      className={`text-slate-100 ${className}`}
+      className={`text-slate-900 dark:text-slate-100 ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

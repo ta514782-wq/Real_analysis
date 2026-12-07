@@ -1,17 +1,40 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { Download, FileText } from 'lucide-react';
 import Plotly from 'plotly.js-dist-min';
 import { useMemo, useState } from 'react';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { EXPERIMENT_STORAGE_KEY } from '../core/experimentStorage';
 import { analyzeExpression } from '../core/mathematics';
 import {
   OptimizerAlgorithm,
   runGradientDescent1D,
   runGradientDescent2D,
 } from '../core/optimizers';
+import {
+  ReportExperimentSummary,
+  buildIterationHistoryCsv,
+  buildOptimizationReportPdf,
+} from '../core/reportBuilder';
+
+function readSavedExperimentsForReport(): ReportExperimentSummary[] {
+  try {
+    const raw = window.localStorage.getItem(EXPERIMENT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is ReportExperimentSummary =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof item.name === 'string' &&
+        typeof item.expression === 'string' &&
+        typeof item.alpha === 'number'
+    );
+  } catch {
+    return [];
+  }
+}
 
 export function ReportGeneratorView() {
   const [projectName, setProjectName] = useState(
@@ -25,6 +48,7 @@ export function ReportGeneratorView() {
   const [maxIterInput, setMaxIterInput] = useState('150');
   const [tolInput, setTolInput] = useState('1e-6');
   const [algorithm, setAlgorithm] = useState<OptimizerAlgorithm>('gd');
+  const [includeSavedExperiments, setIncludeSavedExperiments] = useState(true);
   const [observations, setObservations] = useState(
     'Iterates follow x(n+1) = x(n) - alpha * f\'(x(n)). Convergence depends on smoothness, local curvature, and selecting a step size within the stability bound.'
   );
@@ -81,7 +105,7 @@ export function ReportGeneratorView() {
             y: reportRun.res1D.history.map((h) => h.fx),
             type: 'scatter',
             mode: 'lines+markers',
-            name: 'f(x_n)',
+            name: 'f(xₙ)',
             line: { color: '#06B6D4', width: 2 },
           },
           {
@@ -89,20 +113,20 @@ export function ReportGeneratorView() {
             y: reportRun.res1D.history.map((h) => h.x),
             type: 'scatter',
             mode: 'lines',
-            name: 'x_n',
+            name: 'xₙ',
             yaxis: 'y2',
             line: { color: '#F59E0B', width: 1.8, dash: 'dot' },
           },
         ],
         layout: {
           title: {
-            text: 'Report Convergence Preview: f(x_n) & x_n',
+            text: 'Report Convergence Preview: f(xₙ) & xₙ',
             font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'Iteration n' } },
-          yaxis: { title: { text: 'f(x_n)' } },
+          yaxis: { title: { text: 'f(xₙ)' } },
           yaxis2: {
-            title: { text: 'x_n' },
+            title: { text: 'xₙ' },
             overlaying: 'y',
             side: 'right',
             gridcolor: 'rgba(0,0,0,0)',
@@ -119,7 +143,7 @@ export function ReportGeneratorView() {
             y: reportRun.res2D.history.map((h) => h.fxy),
             type: 'scatter',
             mode: 'lines+markers',
-            name: 'f(x_n, y_n)',
+            name: 'f(xₙ, yₙ)',
             line: { color: '#06B6D4', width: 2 },
           },
           {
@@ -127,7 +151,7 @@ export function ReportGeneratorView() {
             y: reportRun.res2D.history.map((h) => Math.max(h.gradNorm, 1e-16)),
             type: 'scatter',
             mode: 'lines',
-            name: '||∇f||',
+            name: '‖∇f‖',
             yaxis: 'y2',
             line: { color: '#F59E0B', width: 1.8, dash: 'dot' },
           },
@@ -138,9 +162,9 @@ export function ReportGeneratorView() {
             font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'Iteration n' } },
-          yaxis: { title: { text: 'f(X_n)' } },
+          yaxis: { title: { text: 'f(Xₙ)' } },
           yaxis2: {
-            title: { text: '||∇f||' },
+            title: { text: '‖∇f‖' },
             overlaying: 'y',
             side: 'right',
             type: 'log',
@@ -155,31 +179,7 @@ export function ReportGeneratorView() {
 
   function handleExportCsv() {
     if (!activeResult) return;
-    let csv = '';
-    if (reportRun.dim === 1 && reportRun.res1D) {
-      csv = [
-        'iteration,x,fx,grad,abs_grad,step_delta',
-        ...reportRun.res1D.history.map((h) =>
-          [h.iteration, h.x, h.fx, h.grad, h.absGrad, h.stepDelta].join(',')
-        ),
-      ].join('\n');
-    } else if (reportRun.dim === 2 && reportRun.res2D) {
-      csv = [
-        'iteration,x,y,fxy,grad_x,grad_y,grad_norm,step_delta',
-        ...reportRun.res2D.history.map((h) =>
-          [
-            h.iteration,
-            h.x,
-            h.y,
-            h.fxy,
-            h.gradX,
-            h.gradY,
-            h.gradNorm,
-            h.stepDelta,
-          ].join(',')
-        ),
-      ].join('\n');
-    }
+    const csv = buildIterationHistoryCsv(reportRun.dim, reportRun.res1D, reportRun.res2D);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -192,150 +192,39 @@ export function ReportGeneratorView() {
   async function handleExportPdf() {
     if (!activeResult || !reportRun.analysis) return;
 
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const pageW = doc.internal.pageSize.getWidth();
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text(projectName || 'GradAI Mathematical Report', 14, 18);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.setTextColor(90);
-    doc.text(
-      `Author: ${authorName}  |  Generated: ${new Date().toISOString().slice(0, 19).replace('T', ' ')}`,
-      14,
-      25
-    );
-
-    doc.setDrawColor(200);
-    doc.line(14, 28, pageW - 14, 28);
-
-    doc.setTextColor(20);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('1. Mathematical Formulation & Parameters', 14, 36);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
-    const derivLine =
-      reportRun.dim === 1
-        ? `f'(x) = ${reportRun.analysis.dfDxStr}`
-        : `grad f(x, y) = [${reportRun.analysis.dfDxStr}, ${reportRun.analysis.dfDyStr}]`;
-    const initLine =
-      reportRun.dim === 1
-        ? `x0 = ${x0Input}`
-        : `(x0, y0) = (${x0Input}, ${y0Input}), Optimizer = ${algorithm.toUpperCase()}`;
-
-    const summaryLines = [
-      `Objective Function: f = ${reportRun.analysis.normalized}`,
-      `Symbolic Derivative / Gradient: ${derivLine}`,
-      `Configuration: ${initLine}, alpha = ${alphaInput}, maxIter = ${maxIterInput}, tol = ${tolInput}`,
-      `Status: ${activeResult.statusLabel} (${activeResult.totalIterations} iterations)`,
-      reportRun.dim === 1 && reportRun.res1D
-        ? `Final Solution: x* = ${reportRun.res1D.finalX.toExponential(6)}, f(x*) = ${reportRun.res1D.finalFx.toExponential(6)}, |f'(x*)| = ${Math.abs(reportRun.res1D.finalGrad).toExponential(4)}`
-        : reportRun.res2D
-        ? `Final Solution: (x*, y*) = (${reportRun.res2D.finalX.toExponential(5)}, ${reportRun.res2D.finalY.toExponential(5)}), f(X*) = ${reportRun.res2D.finalFxy.toExponential(6)}, ||grad|| = ${reportRun.res2D.finalGradNorm.toExponential(4)}`
-        : '',
-    ];
-    doc.text(summaryLines, 14, 43, { maxWidth: pageW - 28 });
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('2. Mathematical Interpretation & Observations', 14, 72);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
-    const notesText = `Automated Diagnosis: ${activeResult.explanation}\n\nObservations: ${observations}\n\nLimitations: ${limitations}`;
-    const wrappedNotes = doc.splitTextToSize(notesText, pageW - 28) as string[];
-    doc.text(wrappedNotes, 14, 78);
-
-    const pageH = doc.internal.pageSize.getHeight();
-    let yCursor = 78 + wrappedNotes.length * 4.4 + 8;
-    let tableStartY = yCursor + 6;
+    let chartImageDataUrl: string | null = null;
     const chartEl = document.getElementById('gradai-report-chart');
     if (chartEl) {
       try {
-        const imgUrl = await Plotly.toImage(chartEl, {
+        chartImageDataUrl = await Plotly.toImage(chartEl, {
           format: 'png',
           width: 900,
           height: 380,
         });
-        if (yCursor + 86 > pageH - 20) {
-          doc.addPage();
-          yCursor = 18;
-        }
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.text('3. Convergence Visualization', 14, yCursor);
-        doc.addImage(imgUrl, 'PNG', 14, yCursor + 4, pageW - 28, 72);
-        yCursor += 84;
-        if (yCursor + 20 > pageH - 20) {
-          doc.addPage();
-          yCursor = 18;
-        }
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.text('4. Iteration History (Sampled up to 40 Rows)', 14, yCursor);
-        tableStartY = yCursor + 4;
       } catch {
-        if (yCursor + 20 > pageH - 20) {
-          doc.addPage();
-          yCursor = 18;
-        }
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.text('3. Iteration History (Sampled up to 40 Rows)', 14, yCursor);
-        tableStartY = yCursor + 4;
+        chartImageDataUrl = null;
       }
-    } else {
-      if (yCursor + 20 > pageH - 20) {
-        doc.addPage();
-        yCursor = 18;
-      }
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.text('3. Iteration History (Sampled up to 40 Rows)', 14, yCursor);
-      tableStartY = yCursor + 4;
     }
 
-    if (reportRun.dim === 1 && reportRun.res1D) {
-      const hist = reportRun.res1D.history;
-      const sampled = hist.filter(
-        (_, i) => i < 15 || i === hist.length - 1 || i % Math.max(1, Math.floor(hist.length / 25)) === 0
-      );
-      autoTable(doc, {
-        startY: tableStartY,
-        head: [['n', 'x_n', 'f(x_n)', "f'(x_n)", 'Step Delta']],
-        body: sampled.slice(0, 40).map((r) => [
-          r.iteration,
-          r.x.toFixed(6),
-          r.fx.toExponential(4),
-          r.grad.toExponential(4),
-          r.stepDelta.toExponential(3),
-        ]),
-        styles: { fontSize: 8, font: 'courier' },
-        headStyles: { fillColor: [15, 23, 42] },
-      });
-    } else if (reportRun.res2D) {
-      const hist = reportRun.res2D.history;
-      const sampled = hist.filter(
-        (_, i) => i < 15 || i === hist.length - 1 || i % Math.max(1, Math.floor(hist.length / 25)) === 0
-      );
-      autoTable(doc, {
-        startY: tableStartY,
-        head: [['n', 'x_n', 'y_n', 'f(X_n)', '||grad||', 'Step Delta']],
-        body: sampled.slice(0, 40).map((r) => [
-          r.iteration,
-          r.x.toFixed(5),
-          r.y.toFixed(5),
-          r.fxy.toExponential(4),
-          r.gradNorm.toExponential(4),
-          r.stepDelta.toExponential(3),
-        ]),
-        styles: { fontSize: 8, font: 'courier' },
-        headStyles: { fillColor: [15, 23, 42] },
-      });
-    }
+    const savedExperiments = includeSavedExperiments ? readSavedExperimentsForReport() : [];
+    const doc = buildOptimizationReportPdf({
+      projectName,
+      authorName,
+      analysis: reportRun.analysis,
+      dim: reportRun.dim,
+      res1D: reportRun.res1D,
+      res2D: reportRun.res2D,
+      x0Input,
+      y0Input,
+      alphaInput,
+      maxIterInput,
+      tolInput,
+      algorithm,
+      observations,
+      limitations,
+      chartImageDataUrl,
+      savedExperiments,
+    });
 
     doc.save('gradai_mathematical_report.pdf');
   }
@@ -344,16 +233,16 @@ export function ReportGeneratorView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Report Builder */}
       <div className="space-y-5 xl:col-span-5">
-        <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5 space-y-3">
-          <h2 className="font-display text-base font-semibold text-slate-100">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
             Module 6 · Mathematical Report Generator
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Compile a downloadable PDF laboratory report and CSV iteration log containing symbolic derivatives, optimization metrics, interpretation, and limitations.
           </p>
 
           <div>
-            <label htmlFor="rep-proj" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="rep-proj" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Project / Report Title
             </label>
             <input
@@ -361,12 +250,12 @@ export function ReportGeneratorView() {
               type="text"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 text-xs text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
             />
           </div>
 
           <div>
-            <label htmlFor="rep-author" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="rep-author" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Author / Course Context
             </label>
             <input
@@ -374,13 +263,13 @@ export function ReportGeneratorView() {
               type="text"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 text-xs text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label htmlFor="rep-expr" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="rep-expr" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Objective Function
               </label>
               <input
@@ -388,12 +277,12 @@ export function ReportGeneratorView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-xs text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label htmlFor="rep-x0" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="rep-x0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Initial x₀
               </label>
               <input
@@ -402,13 +291,13 @@ export function ReportGeneratorView() {
                 step="any"
                 value={x0Input}
                 onChange={(e) => setX0Input(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 font-mono text-xs text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             {reportRun.dim === 2 && (
               <div>
-                <label htmlFor="rep-y0" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="rep-y0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Initial y₀
                 </label>
                 <input
@@ -417,13 +306,13 @@ export function ReportGeneratorView() {
                   step="any"
                   value={y0Input}
                   onChange={(e) => setY0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 font-mono text-xs text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
             )}
 
             <div>
-              <label htmlFor="rep-alpha" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="rep-alpha" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Learning Rate α
               </label>
               <input
@@ -432,12 +321,12 @@ export function ReportGeneratorView() {
                 step="0.01"
                 value={alphaInput}
                 onChange={(e) => setAlphaInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 font-mono text-xs text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label htmlFor="rep-iter" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="rep-iter" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Max Iterations
               </label>
               <input
@@ -445,12 +334,12 @@ export function ReportGeneratorView() {
                 type="number"
                 value={maxIterInput}
                 onChange={(e) => setMaxIterInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 font-mono text-xs text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label htmlFor="rep-tol" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="rep-tol" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Tolerance ε
               </label>
               <input
@@ -458,20 +347,20 @@ export function ReportGeneratorView() {
                 type="text"
                 value={tolInput}
                 onChange={(e) => setTolInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 font-mono text-xs text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             {reportRun.dim === 2 && (
               <div>
-                <label htmlFor="rep-algo" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="rep-algo" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Optimizer
                 </label>
                 <select
                   id="rep-algo"
                   value={algorithm}
                   onChange={(e) => setAlgorithm(e.target.value as OptimizerAlgorithm)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 >
                   <option value="gd">Batch GD</option>
                   <option value="momentum">Momentum</option>
@@ -483,7 +372,7 @@ export function ReportGeneratorView() {
           </div>
 
           <div>
-            <label htmlFor="rep-obs" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="rep-obs" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Mathematical Observations
             </label>
             <textarea
@@ -491,12 +380,12 @@ export function ReportGeneratorView() {
               rows={3}
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 text-xs text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
             />
           </div>
 
           <div>
-            <label htmlFor="rep-lim" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="rep-lim" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Numerical & Theoretical Limitations
             </label>
             <textarea
@@ -504,16 +393,26 @@ export function ReportGeneratorView() {
               rows={2}
               value={limitations}
               onChange={(e) => setLimitations(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 text-xs text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
             />
           </div>
+
+          <label className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={includeSavedExperiments}
+              onChange={(e) => setIncludeSavedExperiments(e.target.checked)}
+              className="accent-cyan-500"
+            />
+            <span>Include saved experiments comparison table (from browser storage)</span>
+          </label>
 
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               type="button"
               onClick={handleExportPdf}
               disabled={!activeResult}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-40 whitespace-nowrap"
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-md bg-cyan-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-40 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 whitespace-nowrap"
             >
               <FileText className="h-4 w-4" />
               Download PDF Report
@@ -522,7 +421,7 @@ export function ReportGeneratorView() {
               type="button"
               onClick={handleExportCsv}
               disabled={!activeResult}
-              className="flex items-center gap-2 rounded-md border border-slate-700 bg-[#0B0F17] px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-cyan-500/50 disabled:opacity-40 whitespace-nowrap"
+              className="flex min-h-[42px] items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-800 hover:border-cyan-500/50 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 whitespace-nowrap"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -534,7 +433,7 @@ export function ReportGeneratorView() {
       {/* Right Preview */}
       <div className="space-y-5 xl:col-span-7">
         {reportRun.error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
+          <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
             <span className="font-mono font-semibold">✖ Error: </span>
             {reportRun.error}
           </div>
@@ -564,16 +463,20 @@ export function ReportGeneratorView() {
                 label="Final Objective"
                 value={
                   reportRun.dim === 1 && reportRun.res1D
-                    ? reportRun.res1D.finalFx.toExponential(3)
+                    ? Number.isFinite(reportRun.res1D.finalFx)
+                      ? reportRun.res1D.finalFx.toExponential(3)
+                      : 'Non-finite'
                     : reportRun.res2D
-                    ? reportRun.res2D.finalFxy.toExponential(3)
+                    ? Number.isFinite(reportRun.res2D.finalFxy)
+                      ? reportRun.res2D.finalFxy.toExponential(3)
+                      : 'Non-finite'
                     : '—'
                 }
               />
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5 space-y-2">
-              <div className="text-xs text-slate-400">Symbolic Expressions Included in Report</div>
+            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-2 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="text-xs text-slate-600 dark:text-slate-400">Symbolic Expressions Included in Report</div>
               <MathTex
                 block
                 tex={

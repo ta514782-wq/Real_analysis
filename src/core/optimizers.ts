@@ -3,11 +3,14 @@ import { validateOptimizerParams } from './validation';
 
 export type OptimizerAlgorithm = 'gd' | 'momentum' | 'rmsprop' | 'adam';
 
+export type DescentMode = 'classical' | 'subgradient';
+
 export type ConvergenceStatus =
   | 'converged_grad'
   | 'converged_step'
   | 'max_iterations'
   | 'diverged'
+  | 'derivative_undefined'
   | 'numerical_error';
 
 export interface IterationRecord1D {
@@ -17,16 +20,19 @@ export interface IterationRecord1D {
   grad: number;
   absGrad: number;
   stepDelta: number;
+  isSubgradient?: boolean;
 }
 
 export interface GradientDescentResult1D {
   expression: string;
   latexF: string;
   dfDxLatex: string;
+  descentMode: DescentMode;
   alpha: number;
   x0: number;
   maxIterations: number;
   tolerance: number;
+  effectiveTolerance: number;
   history: IterationRecord1D[];
   finalX: number;
   finalFx: number;
@@ -59,6 +65,7 @@ export interface GradientDescentResult2D {
   y0: number;
   maxIterations: number;
   tolerance: number;
+  effectiveTolerance: number;
   history: IterationRecord2D[];
   finalX: number;
   finalY: number;
@@ -84,8 +91,41 @@ const DIVERGENCE_COORD_LIMIT = 1e8;
 const DIVERGENCE_VALUE_LIMIT = 1e14;
 
 /**
- * Genuine 1D Gradient Descent from scratch:
- * x(n+1) = x(n) - alpha * f'(x(n))
+ * Evaluates subgradient bounds around a non-differentiable point x where f(x) is finite
+ * but the symbolic derivative returned NaN (e.g. f(x) = |x| at x = 0).
+ */
+function resolveSubgradient1D(
+  evalF: (x: number) => number,
+  evalG: (x: number) => number,
+  x: number
+): { g: number; leftSlope: number; rightSlope: number; bracketsZero: boolean } {
+  const delta = 1e-7;
+  let leftSlope = evalG(x - delta);
+  let rightSlope = evalG(x + delta);
+
+  if (!Number.isFinite(leftSlope) || !Number.isFinite(rightSlope)) {
+    const fx = evalF(x);
+    const fL = evalF(x - delta);
+    const fR = evalF(x + delta);
+    if (Number.isFinite(fx) && Number.isFinite(fL)) leftSlope = (fx - fL) / delta;
+    if (Number.isFinite(fx) && Number.isFinite(fR)) rightSlope = (fR - fx) / delta;
+  }
+
+  if (Number.isFinite(leftSlope) && Number.isFinite(rightSlope)) {
+    const lo = Math.min(leftSlope, rightSlope);
+    const hi = Math.max(leftSlope, rightSlope);
+    if (lo <= 0 && hi >= 0) {
+      return { g: 0, leftSlope, rightSlope, bracketsZero: true };
+    }
+    return { g: 0.5 * (leftSlope + rightSlope), leftSlope, rightSlope, bracketsZero: false };
+  }
+
+  return { g: Number.NaN, leftSlope, rightSlope, bracketsZero: false };
+}
+
+/**
+ * Genuine 1D Gradient Descent (and optional Subgradient Descent) from scratch:
+ * x(n+1) = x(n) - alpha * g(n)
  */
 export function runGradientDescent1D(
   rawExpr: string,
@@ -93,7 +133,8 @@ export function runGradientDescent1D(
   alpha: number,
   maxIterations = 100,
   tolerance = 1e-6,
-  stoppingCriterion: StoppingCriterion = 'both'
+  stoppingCriterion: StoppingCriterion = 'both',
+  descentMode: DescentMode = 'classical'
 ): GradientDescentResult1D {
   const paramCheck = validateOptimizerParams({
     alpha,
@@ -111,26 +152,125 @@ export function runGradientDescent1D(
   let x = x0;
   let fx = analysis.evalF(x);
   let grad = analysis.evalGrad(x)[0];
+  let usedSubgradAtInit = false;
 
-  if (!Number.isFinite(fx) || !Number.isFinite(grad)) {
+  if (!Number.isFinite(fx)) {
     return {
       expression: analysis.normalized,
       latexF: analysis.latexF,
       dfDxLatex: analysis.dfDxLatex,
+      descentMode,
       alpha,
       x0,
       maxIterations,
       tolerance,
+      effectiveTolerance: tolerance,
       history: [],
       finalX: x0,
       finalFx: fx,
       finalGrad: grad,
       totalIterations: 0,
       status: 'numerical_error',
-      statusLabel: 'Numerical Error at Initialization',
-      explanation: `f(x) or f'(x) is undefined or non-finite at x0 = ${x0}. Choose a starting point inside the domain.`,
+      statusLabel: 'Out of Real Domain at Initialization',
+      explanation: `f(x) is undefined or non-finite at x0 = ${x0}. Choose a starting point inside the domain.`,
     };
   }
+
+  if (!Number.isFinite(grad)) {
+    if (descentMode === 'classical') {
+      return {
+        expression: analysis.normalized,
+        latexF: analysis.latexF,
+        dfDxLatex: analysis.dfDxLatex,
+        descentMode,
+        alpha,
+        x0,
+        maxIterations,
+        tolerance,
+        effectiveTolerance: tolerance,
+        history: [
+          {
+            iteration: 0,
+            x,
+            fx,
+            grad: Number.NaN,
+            absGrad: Number.NaN,
+            stepDelta: 0,
+          },
+        ],
+        finalX: x0,
+        finalFx: fx,
+        finalGrad: Number.NaN,
+        totalIterations: 0,
+        status: 'derivative_undefined',
+        statusLabel: 'Classical Derivative Undefined at x₀',
+        explanation: `f(${x0}) = ${fx.toFixed(4)} is finite, but the ordinary derivative f'(${x0}) does not exist (non-differentiable corner/kink). Switch to Subgradient Descent to use g ∈ ∂f(${x0}).`,
+      };
+    }
+
+    const sub = resolveSubgradient1D((xv) => analysis.evalF(xv), (xv) => analysis.evalGrad(xv)[0], x);
+    if (!Number.isFinite(sub.g)) {
+      return {
+        expression: analysis.normalized,
+        latexF: analysis.latexF,
+        dfDxLatex: analysis.dfDxLatex,
+        descentMode,
+        alpha,
+        x0,
+        maxIterations,
+        tolerance,
+        effectiveTolerance: tolerance,
+        history: [],
+        finalX: x0,
+        finalFx: fx,
+        finalGrad: Number.NaN,
+        totalIterations: 0,
+        status: 'numerical_error',
+        statusLabel: 'Subgradient Undefined at x₀',
+        explanation: `Neither derivative nor finite subgradient could be evaluated at x0 = ${x0}.`,
+      };
+    }
+    grad = sub.g;
+    usedSubgradAtInit = true;
+    if (sub.bracketsZero) {
+      history.push({
+        iteration: 0,
+        x,
+        fx,
+        grad: 0,
+        absGrad: 0,
+        stepDelta: 0,
+        isSubgradient: true,
+      });
+      return {
+        expression: analysis.normalized,
+        latexF: analysis.latexF,
+        dfDxLatex: analysis.dfDxLatex,
+        descentMode,
+        alpha,
+        x0,
+        maxIterations,
+        tolerance,
+        effectiveTolerance: tolerance,
+        history,
+        finalX: x,
+        finalFx: fx,
+        finalGrad: 0,
+        totalIterations: 0,
+        status: 'converged_grad',
+        statusLabel: 'Optimality Reached (0 ∈ Subdifferential ∂f(x))',
+        explanation: `Ordinary f'(${x}) is undefined, with left/right slopes [${sub.leftSlope.toFixed(2)}, ${sub.rightSlope.toFixed(2)}] bracketing 0. Selecting subgradient g = 0 ∈ ∂f(${x}) satisfies subgradient optimality (g = 0 is a subgradient choice, not an ordinary derivative).`,
+      };
+    }
+  }
+
+  // Scale-aware gradient stopping threshold: shrinks gracefully for tiny rescalings (e.g. 1e-12*x^2)
+  // while keeping identical behavior for |grad0| >= 1.
+  const initGradScale = Math.abs(grad);
+  const effectiveGradTol =
+    initGradScale > 0
+      ? Math.min(tolerance, Math.max(1e-15, tolerance * Math.min(1, initGradScale)))
+      : tolerance;
 
   history.push({
     iteration: 0,
@@ -139,17 +279,24 @@ export function runGradientDescent1D(
     grad,
     absGrad: Math.abs(grad),
     stepDelta: 0,
+    isSubgradient: usedSubgradAtInit,
   });
 
-  if (stoppingCriterion !== 'fixed' && stoppingCriterion !== 'step' && Math.abs(grad) <= tolerance) {
+  if (
+    stoppingCriterion !== 'fixed' &&
+    stoppingCriterion !== 'step' &&
+    Math.abs(grad) <= effectiveGradTol
+  ) {
     return {
       expression: analysis.normalized,
       latexF: analysis.latexF,
       dfDxLatex: analysis.dfDxLatex,
+      descentMode,
       alpha,
       x0,
       maxIterations,
       tolerance,
+      effectiveTolerance: effectiveGradTol,
       history,
       finalX: x,
       finalFx: fx,
@@ -157,13 +304,13 @@ export function runGradientDescent1D(
       totalIterations: 0,
       status: 'converged_grad',
       statusLabel: 'Converged at Initial Point',
-      explanation: `Initial point x0 = ${x0} already satisfies |f'(x0)| <= ${tolerance.toExponential(1)}.`,
+      explanation: `Initial point x0 = ${x0} already satisfies |f'(x0)| <= ${effectiveGradTol.toExponential(1)}.`,
     };
   }
 
   let status: ConvergenceStatus = 'max_iterations';
   let statusLabel = 'Maximum Iterations Reached';
-  let explanation = `Completed ${maxIterations} iterations without reaching stopping tolerance ${tolerance.toExponential(1)}.`;
+  let explanation = `Completed ${maxIterations} iterations without reaching stopping tolerance ${effectiveGradTol.toExponential(1)}.`;
 
   for (let n = 1; n <= maxIterations; n++) {
     const nextX = x - alpha * grad;
@@ -176,17 +323,68 @@ export function runGradientDescent1D(
     }
 
     const nextFx = analysis.evalF(nextX);
-    const nextGrad = analysis.evalGrad(nextX)[0];
+    let nextGrad = analysis.evalGrad(nextX)[0];
+    let stepIsSubgrad = false;
 
-    if (
-      !Number.isFinite(nextFx) ||
-      !Number.isFinite(nextGrad) ||
-      Math.abs(nextFx) > DIVERGENCE_VALUE_LIMIT
-    ) {
-      status = 'diverged';
-      statusLabel = 'Diverged (Function Overflow / Out of Domain)';
-      explanation = `Iteration ${n} left the safe numerical domain (x = ${nextX.toFixed(4)}).`;
+    if (!Number.isFinite(nextFx) || Math.abs(nextFx) > DIVERGENCE_VALUE_LIMIT) {
+      status = 'numerical_error';
+      statusLabel =
+        Math.abs(nextFx) > DIVERGENCE_VALUE_LIMIT
+          ? 'Diverged (Function Overflow)'
+          : 'Stopped (Left Real Function Domain)';
+      if (Math.abs(nextFx) > DIVERGENCE_VALUE_LIMIT) status = 'diverged';
+      explanation = `Iteration ${n} reached x = ${nextX.toFixed(4)} where f(x) is undefined or exceeded numeric bounds.`;
       break;
+    }
+
+    if (!Number.isFinite(nextGrad)) {
+      const stepDelta = Math.abs(nextX - x);
+      if (descentMode === 'classical') {
+        x = nextX;
+        fx = nextFx;
+        grad = Number.NaN;
+        history.push({
+          iteration: n,
+          x,
+          fx,
+          grad: Number.NaN,
+          absGrad: Number.NaN,
+          stepDelta,
+        });
+        status = 'derivative_undefined';
+        statusLabel = 'Stopped: Ordinary Derivative Undefined at Corner/Kink';
+        explanation = `Iterate reached x_${n} = ${nextX.toFixed(6)} where f(x) is finite (${nextFx.toFixed(6)}) but the ordinary derivative f'(x) does not exist. Classical Gradient Descent cannot continue; switch to Subgradient Descent to explore ∂f(${nextX.toFixed(4)}).`;
+        break;
+      }
+
+      // Subgradient Descent mode at corner/kink
+      const sub = resolveSubgradient1D((xv) => analysis.evalF(xv), (xv) => analysis.evalGrad(xv)[0], nextX);
+      if (!Number.isFinite(sub.g)) {
+        status = 'numerical_error';
+        statusLabel = 'Stopped (Subgradient Evaluation Failed)';
+        explanation = `Could not determine subgradient at x_${n} = ${nextX.toFixed(6)}.`;
+        break;
+      }
+      nextGrad = sub.g;
+      stepIsSubgrad = true;
+      if (sub.bracketsZero) {
+        x = nextX;
+        fx = nextFx;
+        grad = 0;
+        history.push({
+          iteration: n,
+          x,
+          fx,
+          grad: 0,
+          absGrad: 0,
+          stepDelta,
+          isSubgradient: true,
+        });
+        status = 'converged_grad';
+        statusLabel = 'Optimality Reached (0 ∈ Subdifferential ∂f(x))';
+        explanation = `Reached non-differentiable corner x_${n} = ${nextX.toFixed(6)} where ∂f(x) = [${Math.min(sub.leftSlope, sub.rightSlope).toFixed(2)}, ${Math.max(sub.leftSlope, sub.rightSlope).toFixed(2)}]. Choosing subgradient g = 0 ∈ ∂f(x) terminates Subgradient Descent (0 is a subgradient, not an ordinary derivative).`;
+        break;
+      }
     }
 
     const stepDelta = Math.abs(nextX - x);
@@ -201,15 +399,16 @@ export function runGradientDescent1D(
       grad,
       absGrad: Math.abs(grad),
       stepDelta,
+      isSubgradient: stepIsSubgrad,
     });
 
     if (
       (stoppingCriterion === 'both' || stoppingCriterion === 'gradient') &&
-      Math.abs(grad) <= tolerance
+      Math.abs(grad) <= effectiveGradTol
     ) {
       status = 'converged_grad';
       statusLabel = 'Converged (Gradient Tolerance)';
-      explanation = `Stopped at iteration ${n} because |f'(x_${n})| = ${Math.abs(grad).toExponential(3)} <= ${tolerance.toExponential(1)}.`;
+      explanation = `Stopped at iteration ${n} because |f'(x_${n})| = ${Math.abs(grad).toExponential(3)} <= ${effectiveGradTol.toExponential(1)}.`;
       break;
     }
 
@@ -226,13 +425,16 @@ export function runGradientDescent1D(
     }
   }
 
-  // Detect clear unbounded objective & gradient growth within maxIterations (e.g., Test C before 1e8 threshold)
+  // Detect clear unbounded coordinate & gradient growth within maxIterations (both +∞ and -∞ blowup)
   if (
     status === 'max_iterations' &&
     history.length >= 6 &&
+    Number.isFinite(history[history.length - 1].absGrad) &&
+    Number.isFinite(history[0].absGrad) &&
     history[history.length - 1].absGrad > history[0].absGrad * 10 &&
-    history[history.length - 1].fx > history[0].fx &&
-    history[history.length - 1].fx > history[history.length - 4].fx
+    Math.abs(x) > Math.max(10, Math.abs(x0) * 10) &&
+    Math.abs(x) > Math.abs(history[history.length - 4].x) * 1.2 &&
+    history[history.length - 1].absGrad > history[history.length - 4].absGrad * 1.2
   ) {
     status = 'diverged';
     statusLabel = 'Diverged (Unbounded Growth)';
@@ -243,10 +445,12 @@ export function runGradientDescent1D(
     expression: analysis.normalized,
     latexF: analysis.latexF,
     dfDxLatex: analysis.dfDxLatex,
+    descentMode,
     alpha,
     x0,
     maxIterations,
     tolerance,
+    effectiveTolerance: effectiveGradTol,
     history,
     finalX: x,
     finalFx: fx,
@@ -310,6 +514,7 @@ export function runGradientDescent2D(
       y0,
       maxIterations,
       tolerance,
+      effectiveTolerance: tolerance,
       history: [],
       finalX: x0,
       finalY: y0,
@@ -322,6 +527,11 @@ export function runGradientDescent2D(
     };
   }
 
+  const effectiveGradTol =
+    gradNorm > 0
+      ? Math.min(tolerance, Math.max(1e-15, tolerance * Math.min(1, gradNorm)))
+      : tolerance;
+
   history.push({
     iteration: 0,
     x,
@@ -333,7 +543,11 @@ export function runGradientDescent2D(
     stepDelta: 0,
   });
 
-  if (stoppingCriterion !== 'fixed' && stoppingCriterion !== 'step' && gradNorm <= tolerance) {
+  if (
+    stoppingCriterion !== 'fixed' &&
+    stoppingCriterion !== 'step' &&
+    gradNorm <= effectiveGradTol
+  ) {
     return {
       expression: analysis.normalized,
       algorithm,
@@ -345,6 +559,7 @@ export function runGradientDescent2D(
       y0,
       maxIterations,
       tolerance,
+      effectiveTolerance: effectiveGradTol,
       history,
       finalX: x,
       finalY: y,
@@ -353,7 +568,7 @@ export function runGradientDescent2D(
       totalIterations: 0,
       status: 'converged_grad',
       statusLabel: 'Converged at Initial Point',
-      explanation: `Initial gradient norm ||grad f|| = ${gradNorm.toExponential(3)} <= ${tolerance.toExponential(1)}.`,
+      explanation: `Initial gradient norm ||grad f|| = ${gradNorm.toExponential(3)} <= ${effectiveGradTol.toExponential(1)}.`,
     };
   }
 
@@ -419,9 +634,12 @@ export function runGradientDescent2D(
       !Number.isFinite(nextGradNorm) ||
       Math.abs(nextFxy) > DIVERGENCE_VALUE_LIMIT
     ) {
-      status = 'diverged';
-      statusLabel = 'Diverged (Function Overflow)';
-      explanation = `Objective value overflowed or left domain at iteration ${n}.`;
+      status = Math.abs(nextFxy) > DIVERGENCE_VALUE_LIMIT ? 'diverged' : 'numerical_error';
+      statusLabel =
+        status === 'diverged'
+          ? 'Diverged (Function Overflow)'
+          : 'Stopped (Out of Domain / Non-Differentiable)';
+      explanation = `Objective value or gradient left safe real domain at iteration ${n}.`;
       break;
     }
 
@@ -446,11 +664,11 @@ export function runGradientDescent2D(
 
     if (
       (stoppingCriterion === 'both' || stoppingCriterion === 'gradient') &&
-      gradNorm <= tolerance
+      gradNorm <= effectiveGradTol
     ) {
       status = 'converged_grad';
       statusLabel = 'Converged (Gradient Norm Tolerance)';
-      explanation = `Stopped at iteration ${n}: ||grad f|| = ${gradNorm.toExponential(3)} <= ${tolerance.toExponential(1)}.`;
+      explanation = `Stopped at iteration ${n}: ||grad f|| = ${gradNorm.toExponential(3)} <= ${effectiveGradTol.toExponential(1)}.`;
       break;
     }
 
@@ -467,16 +685,21 @@ export function runGradientDescent2D(
     }
   }
 
-  if (
-    status === 'max_iterations' &&
-    history.length >= 6 &&
-    history[history.length - 1].gradNorm > history[0].gradNorm * 10 &&
-    history[history.length - 1].fxy > history[0].fxy &&
-    history[history.length - 1].fxy > history[history.length - 4].fxy
-  ) {
-    status = 'diverged';
-    statusLabel = 'Diverged (Unbounded Growth)';
-    explanation = `Objective and gradient norm expanded unboundedly (||grad|| from ${history[0].gradNorm.toExponential(2)} to ${gradNorm.toExponential(2)}) with alpha = ${alpha}.`;
+  if (status === 'max_iterations' && history.length >= 6) {
+    const normLast = Math.hypot(x, y);
+    const norm0 = Math.hypot(x0, y0);
+    const prevRec = history[history.length - 4];
+    const normPrev = Math.hypot(prevRec.x, prevRec.y);
+    if (
+      gradNorm > history[0].gradNorm * 10 &&
+      normLast > Math.max(10, norm0 * 10) &&
+      normLast > normPrev * 1.2 &&
+      gradNorm > prevRec.gradNorm * 1.2
+    ) {
+      status = 'diverged';
+      statusLabel = 'Diverged (Unbounded Growth)';
+      explanation = `Coordinates and gradient norm expanded unboundedly (||grad|| from ${history[0].gradNorm.toExponential(2)} to ${gradNorm.toExponential(2)}) with alpha = ${alpha}.`;
+    }
   }
 
   return {
@@ -490,6 +713,7 @@ export function runGradientDescent2D(
     y0,
     maxIterations,
     tolerance,
+    effectiveTolerance: effectiveGradTol,
     history,
     finalX: x,
     finalY: y,

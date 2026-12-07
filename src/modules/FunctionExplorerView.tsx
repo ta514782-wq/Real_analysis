@@ -1,4 +1,6 @@
+import { RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { FunctionDerivativeRechartsCard } from '../components/FunctionDerivativeRechartsCard';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
 import { PlotlyChart } from '../components/PlotlyChart';
@@ -146,9 +148,9 @@ export function FunctionExplorerView() {
             size: 10,
             symbol: 'diamond',
             color: stationary1D.map((s) =>
-              s.classification === 'Local Minimum'
+              s.classification.startsWith('Local Minimum')
                 ? '#10B981'
-                : s.classification === 'Local Maximum'
+                : s.classification.startsWith('Local Maximum')
                 ? '#F43F5E'
                 : '#EAB308'
             ),
@@ -278,16 +280,36 @@ export function FunctionExplorerView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Controls */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5">
-          <h2 className="font-display text-base font-semibold text-slate-100">
-            Module 1 · Function Explorer
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Inspect symbolic derivatives, tangent slopes, stationary points, and local curvature safely via AST parsing.
-          </p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                Module 1 · Function Explorer
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Inspect symbolic derivatives, tangent slopes, stationary points, and local curvature safely via AST parsing.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setExprInput('x**3 - 4*x');
+                setDomainBound(4);
+                setProbeX(1.0);
+                setProbeY(1.0);
+                setShowDerivativeCurve(true);
+                setShowTangentLine(true);
+                setPlotMode2D('contour');
+              }}
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </button>
+          </div>
 
           <div className="mt-4">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Predefined Functions
             </label>
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -297,10 +319,10 @@ export function FunctionExplorerView() {
                   type="button"
                   onClick={() => setExprInput(p.expr)}
                   title={p.desc}
-                  className={`truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
+                  className={`min-h-[38px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
                     exprInput === p.expr
-                      ? 'border-cyan-500/60 bg-cyan-500/10 text-cyan-300'
-                      : 'border-slate-800 bg-[#0B0F17] text-slate-300 hover:border-slate-700 hover:text-slate-100'
+                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                   }`}
                 >
                   {p.label}
@@ -311,7 +333,7 @@ export function FunctionExplorerView() {
 
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="m1-expr" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="m1-expr" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Expression f(x) or f(x, y)
               </label>
               <input
@@ -320,16 +342,16 @@ export function FunctionExplorerView() {
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
                 placeholder="e.g. x**3 - 4*x"
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="m1-domain" className="font-medium text-slate-300">
+                <label htmlFor="m1-domain" className="font-medium text-slate-700 dark:text-slate-300">
                   Plot Domain [-R, R]
                 </label>
-                <span className="font-mono text-cyan-300 tabular-nums">R = {domainBound}</span>
+                <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">R = {domainBound}</span>
               </div>
               <input
                 id="m1-domain"
@@ -344,16 +366,16 @@ export function FunctionExplorerView() {
                   setProbeX((px) => Math.max(-val, Math.min(val, px)));
                   setProbeY((py) => Math.max(-val, Math.min(val, py)));
                 }}
-                className="mt-1.5 w-full accent-cyan-500"
+                className="mt-1.5 w-full accent-cyan-600 dark:accent-cyan-500"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="m1-probex" className="font-medium text-slate-300">
+                <label htmlFor="m1-probex" className="font-medium text-slate-700 dark:text-slate-300">
                   Probe Coordinate x
                 </label>
-                <span className="font-mono text-amber-300 tabular-nums">
+                <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
                   x = {probeX.toFixed(2)}
                 </span>
               </div>
@@ -365,17 +387,17 @@ export function FunctionExplorerView() {
                 step={0.05}
                 value={probeX}
                 onChange={(e) => setProbeX(Number(e.target.value))}
-                className="mt-1.5 w-full accent-amber-500"
+                className="mt-1.5 w-full accent-amber-600 dark:accent-amber-500"
               />
             </div>
 
             {analysisState.data?.dimension === 2 && (
               <div>
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="m1-probey" className="font-medium text-slate-300">
+                  <label htmlFor="m1-probey" className="font-medium text-slate-700 dark:text-slate-300">
                     Probe Coordinate y
                   </label>
-                  <span className="font-mono text-amber-300 tabular-nums">
+                  <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
                     y = {probeY.toFixed(2)}
                   </span>
                 </div>
@@ -387,13 +409,13 @@ export function FunctionExplorerView() {
                   step={0.05}
                   value={probeY}
                   onChange={(e) => setProbeY(Number(e.target.value))}
-                  className="mt-1.5 w-full accent-amber-500"
+                  className="mt-1.5 w-full accent-amber-600 dark:accent-amber-500"
                 />
               </div>
             )}
 
             {analysisState.data?.dimension === 1 ? (
-              <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-300">
+              <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-700 dark:text-slate-300">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -414,14 +436,14 @@ export function FunctionExplorerView() {
                 </label>
               </div>
             ) : (
-              <div className="flex items-center gap-1 rounded-md bg-[#0B0F17] p-1 border border-slate-800">
+              <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#0B0F17]">
                 <button
                   type="button"
                   onClick={() => setPlotMode2D('contour')}
                   className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                     plotMode2D === 'contour'
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-cyan-600/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   2D Contour
@@ -431,8 +453,8 @@ export function FunctionExplorerView() {
                   onClick={() => setPlotMode2D('surface')}
                   className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                     plotMode2D === 'surface'
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-cyan-600/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   3D Surface
@@ -444,12 +466,12 @@ export function FunctionExplorerView() {
 
         {/* Symbolic Expressions */}
         {analysisState.data && (
-          <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5 space-y-3">
-            <h3 className="font-display text-sm font-semibold text-slate-100">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Symbolic Calculus
             </h3>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] p-3">
-              <div className="text-xs text-slate-400">Function</div>
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="text-xs text-slate-600 dark:text-slate-400">Function</div>
               <MathTex
                 block
                 tex={
@@ -461,14 +483,14 @@ export function FunctionExplorerView() {
             </div>
 
             {analysisState.data.dimension === 1 ? (
-              <div className="rounded border border-slate-800 bg-[#0B0F17] p-3">
-                <div className="text-xs text-slate-400">Symbolic Derivatives</div>
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="text-xs text-slate-600 dark:text-slate-400">Symbolic Derivatives</div>
                 <MathTex block tex={`f'(x) = ${analysisState.data.dfDxLatex}`} />
                 <MathTex block tex={`f''(x) = ${analysisState.data.d2fDx2Latex}`} />
               </div>
             ) : (
-              <div className="rounded border border-slate-800 bg-[#0B0F17] p-3">
-                <div className="text-xs text-slate-400">Gradient & Hessian</div>
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="text-xs text-slate-600 dark:text-slate-400">Gradient & Hessian</div>
                 <MathTex
                   block
                   tex={`\\nabla f = \\begin{bmatrix} ${analysisState.data.dfDxLatex} \\\\ ${analysisState.data.dfDyLatex} \\end{bmatrix}`}
@@ -486,7 +508,7 @@ export function FunctionExplorerView() {
       {/* Right Stage */}
       <div className="space-y-5 xl:col-span-8">
         {analysisState.error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
+          <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
             <span className="font-mono font-semibold">✖ Validation Error: </span>
             {analysisState.error}
           </div>
@@ -530,7 +552,7 @@ export function FunctionExplorerView() {
                   unit={`in [-${domainBound}, ${domainBound}]`}
                   detail={
                     stationary1D.length > 0
-                      ? `${stationary1D.filter((s) => s.classification === 'Local Minimum').length} min · ${stationary1D.filter((s) => s.classification === 'Local Maximum').length} max`
+                      ? `${stationary1D.filter((s) => s.classification.startsWith('Local Minimum')).length} min · ${stationary1D.filter((s) => s.classification.startsWith('Local Maximum')).length} max`
                       : 'None found in interval'
                   }
                   tone="emerald"
@@ -546,13 +568,21 @@ export function FunctionExplorerView() {
                 />
                 <MetricCard
                   label="Gradient Vector"
-                  value={`(${probeStats.gx.toFixed(2)}, ${probeStats.gy.toFixed(2)})`}
-                  detail={`||∇f|| = ${probeStats.gradNorm.toFixed(4)}`}
+                  value={
+                    Number.isFinite(probeStats.gx) && Number.isFinite(probeStats.gy)
+                      ? `(${probeStats.gx.toFixed(2)}, ${probeStats.gy.toFixed(2)})`
+                      : 'Undefined'
+                  }
+                  detail={`‖∇f‖ = ${Number.isFinite(probeStats.gradNorm) ? probeStats.gradNorm.toFixed(4) : 'Undefined'}`}
                 />
                 <MetricCard
                   label="Hessian Eigenvalues"
-                  value={`[${probeStats.hessian.eigenvalues[0].toFixed(2)}, ${probeStats.hessian.eigenvalues[1].toFixed(2)}]`}
-                  detail={`det(H) = ${probeStats.hessian.determinant.toFixed(2)}`}
+                  value={
+                    Number.isFinite(probeStats.hessian.eigenvalues[0])
+                      ? `[${probeStats.hessian.eigenvalues[0].toFixed(2)}, ${probeStats.hessian.eigenvalues[1].toFixed(2)}]`
+                      : 'Undefined'
+                  }
+                  detail={`det(H) = ${Number.isFinite(probeStats.hessian.determinant) ? probeStats.hessian.determinant.toFixed(2) : 'Undefined'}`}
                 />
                 <MetricCard
                   label="Local Curvature"
@@ -563,6 +593,8 @@ export function FunctionExplorerView() {
                       ? 'emerald'
                       : probeStats.hessian.definiteness === 'Indefinite (Saddle)'
                       ? 'amber'
+                      : probeStats.hessian.definiteness === 'Undefined / Out of Domain'
+                      ? 'rose'
                       : 'default'
                   }
                 />
@@ -571,64 +603,80 @@ export function FunctionExplorerView() {
 
             <PlotlyChart data={plotlySpec.data} layout={plotlySpec.layout} height={440} />
 
+            {analysisState.data?.dimension === 1 && (
+              <FunctionDerivativeRechartsCard
+                analysis={analysisState.data}
+                domainBound={domainBound}
+                probeX={probeX}
+                onSelectProbeX={(nextX) => setProbeX(nextX)}
+              />
+            )}
+
             {probeStats.dim === 1 && (
-              <div className="rounded-lg border border-slate-800 bg-[#0F141D]">
-                <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-                  <h3 className="font-display text-sm font-semibold text-slate-100">
-                    Detected Stationary Points (f&apos;(x) = 0)
-                  </h3>
-                  <span className="font-mono text-xs text-slate-400">
+              <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      Numerical Stationary Point Estimates (f&apos;(x) ≈ 0)
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      Found via interval bisection &amp; golden-section search (numerical approximation, not symbolic proof).
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                     Interval [-{domainBound}, {domainBound}]
                   </span>
                 </div>
                 {stationary1D.length === 0 ? (
-                  <div className="px-4 py-5 text-xs text-slate-400">
+                  <div className="px-4 py-5 text-xs text-slate-600 dark:text-slate-400">
                     No stationary points detected in [-{domainBound}, {domainBound}]. For example,
                     functions like exp(x) are strictly monotonic and have no critical points.
                   </div>
                 ) : (
-                  <table className="w-full text-left font-mono text-xs tabular-nums">
-                    <thead className="bg-[#0B0F17] text-slate-400">
-                      <tr>
-                        <th className="px-4 py-2.5 font-medium">x*</th>
-                        <th className="px-4 py-2.5 font-medium">f(x*)</th>
-                        <th className="px-4 py-2.5 font-medium">f&apos;&apos;(x*)</th>
-                        <th className="px-4 py-2.5 font-medium">Classification</th>
-                        <th className="px-4 py-2.5 font-medium">Inspect</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/80 text-slate-200">
-                      {stationary1D.map((pt, idx) => (
-                        <tr key={idx} className="hover:bg-slate-800/30">
-                          <td className="px-4 py-2.5">{pt.x.toFixed(6)}</td>
-                          <td className="px-4 py-2.5">{pt.fx.toFixed(6)}</td>
-                          <td className="px-4 py-2.5">{pt.fSecond.toFixed(6)}</td>
-                          <td className="px-4 py-2.5">
-                            <span
-                              className={
-                                pt.classification === 'Local Minimum'
-                                  ? 'text-emerald-400'
-                                  : pt.classification === 'Local Maximum'
-                                  ? 'text-rose-400'
-                                  : 'text-amber-400'
-                              }
-                            >
-                              {pt.classification}
-                            </span>
-                          </td>
-                          <td className="px-4 py-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setProbeX(Number(pt.x.toFixed(2)))}
-                              className="text-cyan-400 hover:text-cyan-300 underline"
-                            >
-                              Move Probe
-                            </button>
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left font-mono text-xs tabular-nums">
+                      <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                        <tr>
+                          <th className="px-4 py-2.5 font-medium">x* (approx)</th>
+                          <th className="px-4 py-2.5 font-medium">f(x*)</th>
+                          <th className="px-4 py-2.5 font-medium">f&apos;&apos;(x*)</th>
+                          <th className="px-4 py-2.5 font-medium">Numerical Classification</th>
+                          <th className="px-4 py-2.5 font-medium">Inspect</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-800 dark:divide-slate-800/80 dark:text-slate-200">
+                        {stationary1D.map((pt, idx) => (
+                          <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/30" title={pt.evidenceNote}>
+                            <td className="px-4 py-2.5">{pt.x.toFixed(6)}</td>
+                            <td className="px-4 py-2.5">{pt.fx.toFixed(6)}</td>
+                            <td className="px-4 py-2.5">{pt.fSecond.toFixed(6)}</td>
+                            <td className="px-4 py-2.5">
+                              <span
+                                className={
+                                  pt.classification.startsWith('Local Minimum')
+                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    : pt.classification.startsWith('Local Maximum')
+                                    ? 'text-rose-700 dark:text-rose-400'
+                                    : 'text-amber-700 dark:text-amber-400'
+                                }
+                              >
+                                {pt.classification}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setProbeX(Number(pt.x.toFixed(2)))}
+                                className="text-cyan-700 hover:text-cyan-600 underline dark:text-cyan-400 dark:hover:text-cyan-300"
+                              >
+                                Move Probe
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             )}

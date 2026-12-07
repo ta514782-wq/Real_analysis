@@ -1,13 +1,19 @@
+import { RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
 import { PlotlyChart } from '../components/PlotlyChart';
-import { analyzeExpression, findCriticalPoints2D } from '../core/mathematics';
+import {
+  analyzeExpression,
+  buildMultivariableSurfaceAndGradGrid,
+  findCriticalPoints2D,
+} from '../core/mathematics';
 import {
   GradientDescentResult2D,
   OptimizerAlgorithm,
   runGradientDescent2D,
 } from '../core/optimizers';
+import { useTheme } from '../core/themeContext';
 
 const MULTIVAR_PRESETS = [
   {
@@ -66,7 +72,11 @@ const ALGO_LABELS: Record<OptimizerAlgorithm, string> = {
   adam: 'Adam',
 };
 
+export type Map2DMode = 'contour' | 'grad_heatmap';
+
 export function Multivariable3DLabView() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [exprInput, setExprInput] = useState('x**2 + 2*y**2');
   const [x0Input, setX0Input] = useState('3.5');
   const [y0Input, setY0Input] = useState('-2.8');
@@ -75,9 +85,29 @@ export function Multivariable3DLabView() {
   const [y0AltInput, setY0AltInput] = useState('2.6');
   const [alphaInput, setAlphaInput] = useState('0.12');
   const [maxIterInput, setMaxIterInput] = useState('120');
+  const [tolInput, setTolInput] = useState('1e-6');
   const [selectedAlgos, setSelectedAlgos] = useState<OptimizerAlgorithm[]>(['gd', 'momentum', 'adam']);
   const [showVectorField, setShowVectorField] = useState(true);
+  const [map2DMode, setMap2DMode] = useState<Map2DMode>('contour');
+  const [useLogGradScale, setUseLogGradScale] = useState(false);
   const [domainBound, setDomainBound] = useState(4.5);
+
+  function resetDefaults() {
+    setExprInput('x**2 + 2*y**2');
+    setX0Input('3.5');
+    setY0Input('-2.8');
+    setCompareSecondStart(false);
+    setX0AltInput('-3.2');
+    setY0AltInput('2.6');
+    setAlphaInput('0.12');
+    setMaxIterInput('120');
+    setTolInput('1e-6');
+    setSelectedAlgos(['gd', 'momentum', 'adam']);
+    setShowVectorField(true);
+    setMap2DMode('contour');
+    setUseLogGradScale(false);
+    setDomainBound(4.5);
+  }
 
   const analysisState = useMemo(() => {
     try {
@@ -97,7 +127,7 @@ export function Multivariable3DLabView() {
   }, [analysisState.data, domainBound]);
 
   const runs = useMemo((): {
-    items: { label: string; color: string; result: GradientDescentResult2D }[];
+    items: { label: string; color: string; elapsedMs: number; result: GradientDescentResult2D }[];
     error: string | null;
   } => {
     if (!analysisState.data) return { items: [], error: analysisState.error };
@@ -106,18 +136,27 @@ export function Multivariable3DLabView() {
     const y0 = Number(y0Input);
     const alpha = Number(alphaInput);
     const maxIter = Number(maxIterInput);
+    const tol = Number(tolInput);
 
     if (selectedAlgos.length === 0) {
       return { items: [], error: 'Select at least one optimizer to trace.' };
     }
 
     try {
-      const items: { label: string; color: string; result: GradientDescentResult2D }[] = [];
+      const items: {
+        label: string;
+        color: string;
+        elapsedMs: number;
+        result: GradientDescentResult2D;
+      }[] = [];
       for (const algo of selectedAlgos) {
-        const res = runGradientDescent2D(exprInput, x0, y0, alpha, maxIter, 1e-6, algo);
+        const tStart = performance.now();
+        const res = runGradientDescent2D(exprInput, x0, y0, alpha, maxIter, tol, algo);
+        const elapsedMs = performance.now() - tStart;
         items.push({
           label: `${ALGO_LABELS[algo]} (${x0}, ${y0})`,
           color: ALGO_COLORS[algo],
+          elapsedMs,
           result: res,
         });
       }
@@ -126,18 +165,21 @@ export function Multivariable3DLabView() {
         const x0Alt = Number(x0AltInput);
         const y0Alt = Number(y0AltInput);
         const primaryAlgo = selectedAlgos[0];
+        const tStartAlt = performance.now();
         const resAlt = runGradientDescent2D(
           exprInput,
           x0Alt,
           y0Alt,
           alpha,
           maxIter,
-          1e-6,
+          tol,
           primaryAlgo
         );
+        const elapsedMsAlt = performance.now() - tStartAlt;
         items.push({
           label: `${ALGO_LABELS[primaryAlgo]} Alt (${x0Alt}, ${y0Alt})`,
           color: '#F43F5E',
+          elapsedMs: elapsedMsAlt,
           result: resAlt,
         });
       }
@@ -159,30 +201,14 @@ export function Multivariable3DLabView() {
     y0AltInput,
     alphaInput,
     maxIterInput,
+    tolInput,
     selectedAlgos,
   ]);
 
   const gridData = useMemo(() => {
     const a = analysisState.data;
     if (!a) return null;
-    const gridN = 45;
-    const gx: number[] = [];
-    const gy: number[] = [];
-    const gz: number[][] = [];
-    for (let i = 0; i < gridN; i++) {
-      const v = -domainBound + (i / (gridN - 1)) * (2 * domainBound);
-      gx.push(v);
-      gy.push(v);
-    }
-    for (let j = 0; j < gridN; j++) {
-      const row: number[] = [];
-      for (let i = 0; i < gridN; i++) {
-        const val = a.evalF(gx[i], gy[j]);
-        row.push(Number.isFinite(val) && Math.abs(val) < 1e4 ? val : NaN);
-      }
-      gz.push(row);
-    }
-    return { gx, gy, gz };
+    return buildMultivariableSurfaceAndGradGrid(a, domainBound, 45);
   }, [analysisState.data, domainBound]);
 
   const surface3DSpec = useMemo((): { data: Plotly.Data[]; layout: Partial<Plotly.Layout> } => {
@@ -226,7 +252,11 @@ export function Multivariable3DLabView() {
         type: 'scatter3d',
         mode: 'markers',
         name: 'Critical Points',
-        marker: { size: 6, symbol: 'diamond', color: '#FFFFFF' },
+        marker: {
+          size: 6,
+          symbol: 'diamond',
+          color: isDark ? '#FFFFFF' : '#F43F5E',
+        },
       } as Plotly.Data);
     }
 
@@ -239,29 +269,78 @@ export function Multivariable3DLabView() {
         },
         margin: { t: 40, r: 10, b: 10, l: 10 },
         scene: {
-          xaxis: { title: { text: 'x' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          yaxis: { title: { text: 'y' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          zaxis: { title: { text: 'f(x, y)' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          bgcolor: '#0B0F17',
+          xaxis: {
+            title: { text: 'x' },
+            gridcolor: isDark ? '#1E293B' : '#E2E8F0',
+            color: isDark ? '#94A3B8' : '#475569',
+          },
+          yaxis: {
+            title: { text: 'y' },
+            gridcolor: isDark ? '#1E293B' : '#E2E8F0',
+            color: isDark ? '#94A3B8' : '#475569',
+          },
+          zaxis: {
+            title: { text: 'f(x, y)' },
+            gridcolor: isDark ? '#1E293B' : '#E2E8F0',
+            color: isDark ? '#94A3B8' : '#475569',
+          },
+          bgcolor: isDark ? '#0B0F17' : '#F8FAFC',
         },
       },
     };
-  }, [gridData, analysisState.data, runs.items, criticalPoints, domainBound]);
+  }, [gridData, analysisState.data, runs.items, criticalPoints, domainBound, isDark]);
 
   const contour2DSpec = useMemo((): { data: Plotly.Data[]; layout: Partial<Plotly.Layout> } => {
     if (!gridData || !analysisState.data) return { data: [], layout: {} };
 
-    const traces: Plotly.Data[] = [
-      {
-        x: gridData.gx,
-        y: gridData.gy,
-        z: gridData.gz,
-        type: 'contour',
-        colorscale: 'Cividis',
-        contours: { coloring: 'heatmap' },
-        name: 'f(x, y)',
-      },
-    ];
+    const traces: Plotly.Data[] =
+      map2DMode === 'grad_heatmap'
+        ? [
+            {
+              x: gridData.gx,
+              y: gridData.gy,
+              z: useLogGradScale ? gridData.gradMagLog : gridData.gradMag,
+              type: 'heatmap',
+              colorscale: 'Plasma',
+              zsmooth: 'best',
+              colorbar: {
+                title: {
+                  text: useLogGradScale ? 'log₁₀(1 + ‖∇f‖)' : '‖∇f(x, y)‖',
+                  font: { size: 11, color: isDark ? '#CBD5E1' : '#334155' },
+                },
+                tickfont: { size: 10, color: isDark ? '#94A3B8' : '#475569' },
+              },
+              hovertemplate: useLogGradScale
+                ? 'x: %{x:.3f}<br>y: %{y:.3f}<br>log₁₀(1 + ‖∇f‖): %{z:.4f}<extra></extra>'
+                : 'x: %{x:.3f}<br>y: %{y:.3f}<br>‖∇f‖: %{z:.4f}<extra></extra>',
+              name: '‖∇f(x, y)‖',
+            } as Plotly.Data,
+            {
+              x: gridData.gx,
+              y: gridData.gy,
+              z: gridData.gz,
+              type: 'contour',
+              showscale: false,
+              contours: { coloring: 'none' },
+              line: {
+                color: isDark ? 'rgba(226, 232, 240, 0.3)' : 'rgba(15, 23, 42, 0.28)',
+                width: 1,
+              },
+              hoverinfo: 'skip',
+              name: 'f(x, y) level curves',
+            } as Plotly.Data,
+          ]
+        : [
+            {
+              x: gridData.gx,
+              y: gridData.gy,
+              z: gridData.gz,
+              type: 'contour',
+              colorscale: 'Cividis',
+              contours: { coloring: 'heatmap' },
+              name: 'f(x, y)',
+            },
+          ];
 
     for (const run of runs.items) {
       const hist = run.result.history;
@@ -290,8 +369,8 @@ export function Multivariable3DLabView() {
         marker: {
           size: 10,
           symbol: 'diamond',
-          color: '#FFFFFF',
-          line: { color: '#07090E', width: 1.5 },
+          color: isDark ? '#FFFFFF' : '#F43F5E',
+          line: { color: isDark ? '#07090E' : '#0F172A', width: 1.5 },
         },
       });
     }
@@ -324,7 +403,7 @@ export function Multivariable3DLabView() {
             arrowhead: 2,
             arrowsize: 0.9,
             arrowwidth: 1.2,
-            arrowcolor: 'rgba(226, 232, 240, 0.55)',
+            arrowcolor: isDark ? 'rgba(226, 232, 240, 0.55)' : 'rgba(15, 23, 42, 0.5)',
           });
         }
       }
@@ -334,7 +413,10 @@ export function Multivariable3DLabView() {
       data: traces,
       layout: {
         title: {
-          text: '2D Contour Map, Descent Vector Field (-∇f) & Paths',
+          text:
+            map2DMode === 'grad_heatmap'
+              ? `2D Gradient Density Heatmap (${useLogGradScale ? 'log₁₀(1 + ‖∇f‖)' : '‖∇f(x, y)‖'}) & Paths`
+              : '2D Contour Map, Descent Vector Field (−∇f) & Paths',
           font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'x' }, range: [-domainBound, domainBound] },
@@ -342,7 +424,17 @@ export function Multivariable3DLabView() {
         annotations,
       },
     };
-  }, [gridData, analysisState.data, runs.items, criticalPoints, showVectorField, domainBound]);
+  }, [
+    gridData,
+    analysisState.data,
+    runs.items,
+    criticalPoints,
+    showVectorField,
+    map2DMode,
+    useLogGradScale,
+    domainBound,
+    isDark,
+  ]);
 
   const lossComparisonSpec = useMemo((): { data: Plotly.Data[]; layout: Partial<Plotly.Layout> } => {
     return {
@@ -356,11 +448,32 @@ export function Multivariable3DLabView() {
       })),
       layout: {
         title: {
-          text: 'Optimizer Trajectory Convergence Comparison f(X_n)',
+          text: 'Objective Value f(Xₙ) vs Iteration',
           font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Iteration n' } },
-        yaxis: { title: { text: 'f(x_n, y_n)' } },
+        yaxis: { title: { text: 'f(xₙ, yₙ)' } },
+      },
+    };
+  }, [runs.items]);
+
+  const gradComparisonSpec = useMemo((): { data: Plotly.Data[]; layout: Partial<Plotly.Layout> } => {
+    return {
+      data: runs.items.map((run) => ({
+        x: run.result.history.map((h) => h.iteration),
+        y: run.result.history.map((h) => Math.max(h.gradNorm, 1e-15)),
+        type: 'scatter',
+        mode: 'lines',
+        name: run.label,
+        line: { color: run.color, width: 2.2 },
+      })),
+      layout: {
+        title: {
+          text: 'Full Gradient Norm ‖∇f(Xₙ)‖ vs Iteration (Log Scale)',
+          font: { size: 13, color: '#E2E8F0' },
+        },
+        xaxis: { title: { text: 'Iteration n' } },
+        yaxis: { title: { text: '‖∇f(Xₙ)‖' }, type: 'log' },
       },
     };
   }, [runs.items]);
@@ -375,16 +488,28 @@ export function Multivariable3DLabView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Configuration */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5">
-          <h2 className="font-display text-base font-semibold text-slate-100">
-            Module 3 · 3D Multivariable Lab
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Explore 3D loss surfaces, gradient vector fields, critical points, and multi-optimizer path comparisons.
-          </p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                Module 3 · 3D Multivariable Lab
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Explore 3D loss surfaces, gradient vector fields, critical points, and multi-optimizer path comparisons.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={resetDefaults}
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
 
           <div className="mt-4">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Benchmark Surfaces
             </label>
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -399,10 +524,10 @@ export function Multivariable3DLabView() {
                     setY0Input(String(p.y0));
                     setAlphaInput(String(p.alpha));
                   }}
-                  className={`truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
+                  className={`min-h-[36px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
                     exprInput === p.expr
-                      ? 'border-cyan-500/60 bg-cyan-500/10 text-cyan-300'
-                      : 'border-slate-800 bg-[#0B0F17] text-slate-300 hover:border-slate-700 hover:text-slate-100'
+                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                   }`}
                 >
                   {p.label}
@@ -413,7 +538,7 @@ export function Multivariable3DLabView() {
 
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="m3-expr" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="m3-expr" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Multivariable Function f(x, y)
               </label>
               <input
@@ -421,13 +546,13 @@ export function Multivariable3DLabView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="m3-x0" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m3-x0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Start x₀
                 </label>
                 <input
@@ -436,11 +561,11 @@ export function Multivariable3DLabView() {
                   step="any"
                   value={x0Input}
                   onChange={(e) => setX0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
               <div>
-                <label htmlFor="m3-y0" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m3-y0" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Start y₀
                 </label>
                 <input
@@ -449,11 +574,11 @@ export function Multivariable3DLabView() {
                   step="any"
                   value={y0Input}
                   onChange={(e) => setY0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
               <div>
-                <label htmlFor="m3-alpha" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m3-alpha" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Learning Rate α
                 </label>
                 <input
@@ -462,11 +587,11 @@ export function Multivariable3DLabView() {
                   step="0.01"
                   value={alphaInput}
                   onChange={(e) => setAlphaInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
               </div>
               <div>
-                <label htmlFor="m3-maxiter" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="m3-maxiter" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Max Iterations
                 </label>
                 <input
@@ -475,17 +600,32 @@ export function Multivariable3DLabView() {
                   step="10"
                   value={maxIterInput}
                   onChange={(e) => setMaxIterInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-3 py-2 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                 />
+              </div>
+              <div className="col-span-2">
+                <label htmlFor="m3-tol" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Stopping Tolerance ε
+                </label>
+                <select
+                  id="m3-tol"
+                  value={tolInput}
+                  onChange={(e) => setTolInput(e.target.value)}
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                >
+                  <option value="1e-4">10⁻⁴ (Fast)</option>
+                  <option value="1e-6">10⁻⁶ (Standard)</option>
+                  <option value="1e-8">10⁻⁸ (High Precision)</option>
+                </select>
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="m3-bound" className="font-medium text-slate-300">
+                <label htmlFor="m3-bound" className="font-medium text-slate-700 dark:text-slate-300">
                   Surface Domain [-R, R]²
                 </label>
-                <span className="font-mono text-cyan-300 tabular-nums">R = {domainBound}</span>
+                <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">R = {domainBound}</span>
               </div>
               <input
                 id="m3-bound"
@@ -500,8 +640,17 @@ export function Multivariable3DLabView() {
             </div>
 
             <div>
-              <div className="text-xs font-medium text-slate-300">
-                Compare Optimization Paths
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Compare Optimization Paths
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAlgos(['gd', 'momentum', 'rmsprop', 'adam'])}
+                  className="text-[11px] font-mono text-cyan-700 underline hover:text-cyan-600 dark:text-cyan-400 dark:hover:text-cyan-300"
+                >
+                  Benchmark All 4
+                </button>
               </div>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 {(['gd', 'momentum', 'rmsprop', 'adam'] as OptimizerAlgorithm[]).map((algo) => {
@@ -509,10 +658,10 @@ export function Multivariable3DLabView() {
                   return (
                     <label
                       key={algo}
-                      className={`flex cursor-pointer items-center gap-2 rounded border px-2.5 py-1.5 text-xs ${
+                      className={`flex min-h-[36px] cursor-pointer items-center gap-2 rounded border px-2.5 py-1.5 text-xs ${
                         checked
-                          ? 'border-slate-600 bg-[#0B0F17] text-slate-100'
-                          : 'border-slate-800 bg-[#0B0F17]/60 text-slate-400'
+                          ? 'border-cyan-500/60 bg-cyan-50/70 text-slate-900 dark:border-slate-600 dark:bg-[#0B0F17] dark:text-slate-100'
+                          : 'border-slate-200 bg-slate-50/80 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17]/60 dark:text-slate-400'
                       }`}
                     >
                       <input
@@ -532,7 +681,47 @@ export function Multivariable3DLabView() {
               </div>
             </div>
 
-            <div className="space-y-2 pt-1 text-xs text-slate-300">
+            <div className="space-y-2.5 pt-1 text-xs text-slate-700 dark:text-slate-300">
+              <div>
+                <div className="mb-1.5 font-medium text-slate-700 dark:text-slate-300">
+                  2D Map Visualization Mode
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMap2DMode('contour')}
+                    className={`min-h-[34px] rounded border px-2 py-1 text-center text-[11px] font-medium transition-colors ${
+                      map2DMode === 'contour'
+                        ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                    }`}
+                  >
+                    Objective Contour f(x,y)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMap2DMode('grad_heatmap')}
+                    className={`min-h-[34px] rounded border px-2 py-1 text-center text-[11px] font-medium transition-colors ${
+                      map2DMode === 'grad_heatmap'
+                        ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                    }`}
+                  >
+                    Gradient Density ‖∇f‖
+                  </button>
+                </div>
+              </div>
+              {map2DMode === 'grad_heatmap' && (
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={useLogGradScale}
+                    onChange={(e) => setUseLogGradScale(e.target.checked)}
+                    className="accent-cyan-500"
+                  />
+                  Log-density scaling log₁₀(1 + ‖∇f‖)
+                </label>
+              )}
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
@@ -540,7 +729,7 @@ export function Multivariable3DLabView() {
                   onChange={(e) => setShowVectorField(e.target.checked)}
                   className="accent-cyan-500"
                 />
-                Overlay gradient descent vector field (-∇f)
+                Overlay gradient descent vector field (−∇f)
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -554,9 +743,9 @@ export function Multivariable3DLabView() {
             </div>
 
             {compareSecondStart && (
-              <div className="grid grid-cols-2 gap-3 rounded border border-slate-800 bg-[#0B0F17] p-3">
+              <div className="grid grid-cols-2 gap-3 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
                 <div>
-                  <label htmlFor="m3-x0-alt" className="block text-xs text-slate-400">
+                  <label htmlFor="m3-x0-alt" className="block text-xs text-slate-600 dark:text-slate-400">
                     Alt Start x₀
                   </label>
                   <input
@@ -565,11 +754,11 @@ export function Multivariable3DLabView() {
                     step="any"
                     value={x0AltInput}
                     onChange={(e) => setX0AltInput(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label htmlFor="m3-y0-alt" className="block text-xs text-slate-400">
+                  <label htmlFor="m3-y0-alt" className="block text-xs text-slate-600 dark:text-slate-400">
                     Alt Start y₀
                   </label>
                   <input
@@ -578,7 +767,7 @@ export function Multivariable3DLabView() {
                     step="any"
                     value={y0AltInput}
                     onChange={(e) => setY0AltInput(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -588,27 +777,27 @@ export function Multivariable3DLabView() {
 
         {/* Partial Derivatives & Real Analysis Definitions */}
         {analysisState.data && (
-          <div className="rounded-lg border border-slate-800 bg-[#0F141D] p-5 space-y-3">
-            <h3 className="font-display text-sm font-semibold text-slate-100">
-              Partial Derivatives & Critical-Point Guide
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Partial Derivatives &amp; Critical-Point Guide
             </h3>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] p-3">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
               <MathTex
                 block
                 tex={`\\frac{\\partial f}{\\partial x} = ${analysisState.data.dfDxLatex}, \\quad \\frac{\\partial f}{\\partial y} = ${analysisState.data.dfDyLatex}`}
               />
             </div>
-            <div className="space-y-2 text-xs leading-relaxed text-slate-300">
+            <div className="space-y-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               <div>
-                <span className="font-semibold text-slate-100">Gradient (∇f): </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">Gradient (∇f): </span>
                 Points in the direction of steepest ascent; Gradient Descent moves along −∇f.
               </div>
               <div>
-                <span className="font-semibold text-slate-100">Critical Point: </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">Critical Point: </span>
                 A point where ∇f(x*, y*) = 0 (both partial derivatives vanish).
               </div>
               <div>
-                <span className="font-semibold text-slate-100">Minimum vs Maximum vs Saddle: </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">Minimum vs Maximum vs Saddle: </span>
                 At a critical point, positive Hessian eigenvalues yield a local minimum, negative eigenvalues yield a local maximum, and opposite-sign eigenvalues yield a saddle point.
               </div>
             </div>
@@ -619,7 +808,7 @@ export function Multivariable3DLabView() {
       {/* Right Visualization Stage */}
       <div className="space-y-5 xl:col-span-8">
         {runs.error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
+          <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
             <span className="font-mono font-semibold">✖ Input Error: </span>
             {runs.error}
           </div>
@@ -672,39 +861,101 @@ export function Multivariable3DLabView() {
                 layout={surface3DSpec.layout}
                 height={430}
               />
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0F141D]">
+                  <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    {map2DMode === 'grad_heatmap' && gridData
+                      ? `‖∇f‖ range: [${gridData.minGradNorm.toFixed(2)}, ${gridData.maxGradNorm.toFixed(2)}]`
+                      : '2D Surface Overlay'}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setMap2DMode('contour')}
+                      className={`min-h-[30px] rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        map2DMode === 'contour'
+                          ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                      }`}
+                    >
+                      Contour f(x, y)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMap2DMode('grad_heatmap')}
+                      className={`min-h-[30px] rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        map2DMode === 'grad_heatmap'
+                          ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                      }`}
+                    >
+                      Density Heatmap ‖∇f‖
+                    </button>
+                    {map2DMode === 'grad_heatmap' && (
+                      <button
+                        type="button"
+                        onClick={() => setUseLogGradScale((v) => !v)}
+                        className={`min-h-[30px] rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                          useLogGradScale
+                            ? 'border-amber-500/60 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                        }`}
+                      >
+                        log₁₀
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <PlotlyChart
+                  data={contour2DSpec.data}
+                  layout={contour2DSpec.layout}
+                  height={386}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <PlotlyChart
-                data={contour2DSpec.data}
-                layout={contour2DSpec.layout}
-                height={430}
+                data={lossComparisonSpec.data}
+                layout={lossComparisonSpec.layout}
+                height={320}
+              />
+              <PlotlyChart
+                data={gradComparisonSpec.data}
+                layout={gradComparisonSpec.layout}
+                height={320}
               />
             </div>
 
-            <PlotlyChart
-              data={lossComparisonSpec.data}
-              layout={lossComparisonSpec.layout}
-              height={300}
-            />
-
             {/* Path Comparison Summary Table */}
-            <div className="rounded-lg border border-slate-800 bg-[#0F141D]">
-              <div className="border-b border-slate-800 px-4 py-3">
-                <h3 className="font-display text-sm font-semibold text-slate-100">
-                  Optimization Path Comparison Summary
-                </h3>
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Optimizer Benchmark Summary (Identical Start &amp; Stopping Criterion)
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                    Note: JS execution time (ms) varies by hardware, browser JIT warmup, and CPU load; compare iteration counts and ‖∇f‖ as primary algorithmic metrics.
+                  </p>
+                </div>
+                <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                  (x₀={x0Input}, y₀={y0Input}), α={alphaInput}, N_max={maxIterInput}, ε_tol={tolInput}
+                </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="bg-[#0B0F17] text-slate-400">
+                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">Path / Optimizer</th>
                       <th className="px-4 py-2.5 font-medium">Iterations</th>
                       <th className="px-4 py-2.5 font-medium">Final (x*, y*)</th>
                       <th className="px-4 py-2.5 font-medium">Final f(X*)</th>
-                      <th className="px-4 py-2.5 font-medium">||∇f||</th>
+                      <th className="px-4 py-2.5 font-medium">‖∇f‖</th>
+                      <th className="px-4 py-2.5 font-medium">Time (ms)</th>
                       <th className="px-4 py-2.5 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                  <tbody className="divide-y divide-slate-200/80 text-slate-800 dark:divide-slate-800/80 dark:text-slate-200">
                     {runs.items.map((item) => {
                       const ok =
                         item.result.status === 'converged_grad' ||
@@ -713,8 +964,8 @@ export function Multivariable3DLabView() {
                         item.result.status === 'diverged' ||
                         item.result.status === 'numerical_error';
                       return (
-                        <tr key={item.label} className="hover:bg-slate-800/30">
-                          <td className="px-4 py-2.5 font-sans font-medium text-slate-100">
+                        <tr key={item.label} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                          <td className="px-4 py-2.5 font-sans font-medium text-slate-900 dark:text-slate-100">
                             <span
                               className="mr-2 inline-block h-2 w-2 rounded-full"
                               style={{ backgroundColor: item.color }}
@@ -729,14 +980,17 @@ export function Multivariable3DLabView() {
                           <td className="px-4 py-2.5">
                             {item.result.finalGradNorm.toExponential(3)}
                           </td>
+                          <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                            {item.elapsedMs.toFixed(3)}
+                          </td>
                           <td className="px-4 py-2.5">
                             <span
                               className={
                                 ok
-                                  ? 'text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
                                   : div
-                                  ? 'text-rose-400'
-                                  : 'text-amber-400'
+                                  ? 'text-rose-700 dark:text-rose-400'
+                                  : 'text-amber-700 dark:text-amber-400'
                               }
                             >
                               {ok ? '● Converged' : div ? '✖ Diverged' : '▲ Max Iter'}

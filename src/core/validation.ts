@@ -43,14 +43,35 @@ export interface ParamsValidationResult {
   error?: string;
 }
 
+const SUPERSCRIPT_DIGITS: Record<string, string> = {
+  '⁰': '0',
+  '¹': '1',
+  '²': '2',
+  '³': '3',
+  '⁴': '4',
+  '⁵': '5',
+  '⁶': '6',
+  '⁷': '7',
+  '⁸': '8',
+  '⁹': '9',
+};
+
 /**
  * Normalizes user mathematical syntax safely without using eval().
- * Converts Python-style `**` to `^` and `ln(` to `log(`.
+ * Supports both notebook notation (x², x³, x⁴, −, ·, ×) and Python/ASCII syntax (** -> ^, ln -> log).
  */
 export function normalizeExpressionInput(raw: string): string {
   return raw
     .trim()
     .replace(/\*\*/g, '^')
+    .replace(/−/g, '-')
+    .replace(/[·×]/g, '*')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (seq) => {
+      const digits = Array.from(seq)
+        .map((ch) => SUPERSCRIPT_DIGITS[ch] ?? '')
+        .join('');
+      return digits ? `^${digits}` : seq;
+    })
     .replace(/\bln\s*\(/g, 'log(');
 }
 
@@ -208,41 +229,41 @@ export function validateOptimizerParams(params: OptimizerParamsInput): ParamsVal
   if (!Number.isFinite(alpha) || alpha <= 0) {
     return {
       valid: false,
-      error: 'Learning rate (alpha) must be a strictly positive finite number (alpha > 0).',
+      error: 'Learning rate α must be a strictly positive finite number (α > 0).',
     };
   }
   if (alpha > 100) {
     return {
       valid: false,
-      error: 'Learning rate (alpha) exceeds safe exploratory limit (alpha <= 100).',
+      error: 'Learning rate α exceeds safe exploratory limit (α ≤ 100).',
     };
   }
 
   if (!Number.isInteger(maxIterations) || maxIterations < 1 || maxIterations > 10000) {
     return {
       valid: false,
-      error: 'Maximum iterations must be an integer between 1 and 10,000.',
+      error: 'Maximum iterations N_max must be an integer between 1 and 10,000.',
     };
   }
 
   if (!Number.isFinite(tolerance) || tolerance <= 0 || tolerance > 1) {
     return {
       valid: false,
-      error: 'Stopping tolerance must be in the interval (0, 1].',
+      error: 'Stopping tolerance ε_tol must lie in the interval (0, 1].',
     };
   }
 
   if (!Number.isFinite(x0) || Math.abs(x0) > 1e6) {
     return {
       valid: false,
-      error: 'Initial coordinate x0 must be a finite number in [-1e6, 1e6].',
+      error: 'Initial coordinate x₀ must be a finite real number in [−10⁶, 10⁶].',
     };
   }
 
   if (y0 !== undefined && (!Number.isFinite(y0) || Math.abs(y0) > 1e6)) {
     return {
       valid: false,
-      error: 'Initial coordinate y0 must be a finite number in [-1e6, 1e6].',
+      error: 'Initial coordinate y₀ must be a finite real number in [−10⁶, 10⁶].',
     };
   }
 
