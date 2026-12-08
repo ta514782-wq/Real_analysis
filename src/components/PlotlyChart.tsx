@@ -1,5 +1,5 @@
 import Plotly from 'plotly.js-dist-min';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../core/themeContext';
 
 interface PlotlyChartProps {
@@ -11,22 +11,24 @@ interface PlotlyChartProps {
   chartId?: string;
 }
 
-function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
+function getBaseLayout(isDark: boolean, isCompact: boolean): Partial<Plotly.Layout> {
   return {
     paper_bgcolor: isDark ? '#151B26' : '#FFFFFF',
     plot_bgcolor: isDark ? '#0D1117' : '#F8FAFC',
     font: {
       family: 'IBM Plex Sans, system-ui, sans-serif',
       color: isDark ? '#CBD5E1' : '#1E293B',
-      size: 12,
+      size: isCompact ? 11 : 12,
     },
-    margin: { t: 40, r: 22, b: 48, l: 54 },
+    margin: isCompact
+      ? { t: 40, r: 14, b: 78, l: 44 }
+      : { t: 48, r: 22, b: 50, l: 54 },
     xaxis: {
       gridcolor: isDark ? '#212936' : '#E2E8F0',
       zerolinecolor: isDark ? '#334155' : '#94A3B8',
       tickfont: {
         family: 'JetBrains Mono, monospace',
-        size: 11,
+        size: isCompact ? 10 : 11,
         color: isDark ? '#94A3B8' : '#475569',
       },
     },
@@ -35,7 +37,7 @@ function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
       zerolinecolor: isDark ? '#334155' : '#94A3B8',
       tickfont: {
         family: 'JetBrains Mono, monospace',
-        size: 11,
+        size: isCompact ? 10 : 11,
         color: isDark ? '#94A3B8' : '#475569',
       },
     },
@@ -43,7 +45,16 @@ function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
       bgcolor: isDark ? 'rgba(21, 27, 38, 0.90)' : 'rgba(255, 255, 255, 0.94)',
       bordercolor: isDark ? '#212936' : '#E2E8F0',
       borderwidth: 1,
-      font: { size: 11, color: isDark ? '#CBD5E1' : '#1E293B' },
+      font: { size: isCompact ? 10 : 11, color: isDark ? '#CBD5E1' : '#1E293B' },
+      ...(isCompact
+        ? {
+            orientation: 'h' as const,
+            x: 0.5,
+            xanchor: 'center' as const,
+            y: -0.3,
+            yanchor: 'top' as const,
+          }
+        : {}),
     },
   };
 }
@@ -74,18 +85,31 @@ export function PlotlyChart({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [isCompact, setIsCompact] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
-    const base = getBaseLayout(isDark);
+    const widthNow = el.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1024);
+    const compactNow = widthNow < 640;
+    if (compactNow !== isCompact) {
+      setIsCompact(compactNow);
+    }
+
+    const base = getBaseLayout(isDark, compactNow);
+    const hasTitle = Boolean(layout?.title);
     const titleObj =
       typeof layout?.title === 'object' && layout.title !== null
         ? {
             ...layout.title,
+            x: 0.01,
+            xanchor: 'left' as const,
             font: {
               ...(layout.title.font ?? {}),
+              size: compactNow ? 12 : (layout.title.font?.size ?? 13),
               color:
                 adaptColorForTheme(layout.title.font?.color, isDark) ??
                 (isDark ? '#E2E8F0' : '#0F172A'),
@@ -124,12 +148,29 @@ export function PlotlyChart({
         }
       : {};
 
+    const showLegend = layout?.showlegend !== false && data.length > 1;
+    const defaultTopMargin = hasTitle ? (compactNow ? 44 : 50) : compactNow ? 18 : 34;
+    const defaultBottomMargin = compactNow ? (showLegend && !rawScene ? 98 : 44) : 52;
+
     const mergedLayout: Partial<Plotly.Layout> = {
       ...base,
       ...layout,
       ...(titleObj ? { title: titleObj } : {}),
       xaxis: { ...base.xaxis, ...(layout?.xaxis ?? {}) },
       yaxis: { ...base.yaxis, ...(layout?.yaxis ?? {}) },
+      legend: {
+        ...base.legend,
+        ...(layout?.legend ?? {}),
+        ...(compactNow && !rawScene
+          ? {
+              orientation: 'h' as const,
+              x: 0.5,
+              xanchor: 'center' as const,
+              y: -0.3,
+              yanchor: 'top' as const,
+            }
+          : {}),
+      },
       ...(layout?.yaxis2
         ? {
             yaxis2: {
@@ -143,7 +184,12 @@ export function PlotlyChart({
             },
           }
         : {}),
-      margin: { ...base.margin, ...(layout?.margin ?? {}) },
+      margin: {
+        ...base.margin,
+        t: layout?.margin?.t ?? defaultTopMargin,
+        b: layout?.margin?.b ?? defaultBottomMargin,
+        ...(layout?.margin ?? {}),
+      },
       ...scenePatch,
       autosize: true,
       height,
@@ -152,23 +198,30 @@ export function PlotlyChart({
     const mergedConfig: Partial<Plotly.Config> = {
       responsive: true,
       displaylogo: false,
-      modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+      displayModeBar: compactNow ? false : 'hover',
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
       ...config,
     };
 
     Plotly.react(el, data, mergedLayout, mergedConfig);
 
-    const observer = new ResizeObserver(() => {
-      if (el) {
-        Plotly.Plots.resize(el);
+    const observer = new ResizeObserver((entries) => {
+      if (!el) return;
+      const w = entries[0]?.contentRect.width ?? el.clientWidth;
+      if (w > 0) {
+        const nextCompact = w < 640;
+        if (nextCompact !== isCompact) {
+          setIsCompact(nextCompact);
+        }
       }
+      Plotly.Plots.resize(el);
     });
     observer.observe(el);
 
     return () => {
       observer.disconnect();
     };
-  }, [data, layout, config, height, isDark]);
+  }, [data, layout, config, height, isDark, isCompact]);
 
   useEffect(() => {
     const el = containerRef.current;

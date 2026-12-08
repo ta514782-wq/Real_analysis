@@ -13,7 +13,6 @@ import {
   Calculator,
   CheckSquare,
   Compass,
-  Download,
   FileText,
   FlaskConical,
   FolderKanban,
@@ -330,40 +329,34 @@ function AppShell() {
 
         <div className="border-t border-slate-200 p-3 text-xs text-slate-500 dark:border-slate-800">
           {!sidebarCollapsed ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span>Checks</span>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('verification')}
-                  className={
-                    coreTestsSummary.passed === coreTestsSummary.total
-                      ? 'text-teal-700 hover:underline dark:text-teal-400'
-                      : 'text-red-700 hover:underline dark:text-red-400'
-                  }
-                >
-                  {coreTestsSummary.passed}/{coreTestsSummary.total} Pass
-                </button>
-              </div>
-              <a
-                href="/gradai-repository.zip"
-                download="gradai-repository.zip"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-blue-700 hover:underline dark:text-blue-400"
+            <div className="flex items-center justify-between font-mono text-[11px]">
+              <span>Checks</span>
+              <button
+                type="button"
+                onClick={() => navigateTo('verification')}
+                className={
+                  coreTestsSummary.passed === coreTestsSummary.total
+                    ? 'text-teal-700 hover:underline dark:text-teal-400'
+                    : 'text-red-700 hover:underline dark:text-red-400'
+                }
               >
-                <Download className="h-3.5 w-3.5" />
-                Download Source (.zip)
-              </a>
+                {coreTestsSummary.passed}/{coreTestsSummary.total} Pass
+              </button>
             </div>
           ) : (
-            <a
-              href="/gradai-repository.zip"
-              download="gradai-repository.zip"
-              aria-label="Download Source Archive"
-              title="Download Source Archive"
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-md text-blue-700 hover:bg-slate-200 dark:text-blue-400 dark:hover:bg-slate-800"
+            <button
+              type="button"
+              onClick={() => navigateTo('verification')}
+              aria-label="Open Verification Center"
+              title={`Checks: ${coreTestsSummary.passed}/${coreTestsSummary.total} Pass`}
+              className={`mx-auto flex h-9 w-9 items-center justify-center rounded-md hover:bg-slate-200 dark:hover:bg-slate-800 ${
+                coreTestsSummary.passed === coreTestsSummary.total
+                  ? 'text-teal-700 dark:text-teal-400'
+                  : 'text-red-700 dark:text-red-400'
+              }`}
             >
-              <Download className="h-4 w-4" />
-            </a>
+              <CheckSquare className="h-4 w-4" />
+            </button>
           )}
         </div>
       </aside>
@@ -520,14 +513,6 @@ function AppShell() {
                 >
                   Checks: {coreTestsSummary.passed}/{coreTestsSummary.total} Pass
                 </button>
-                <a
-                  href="/gradai-repository.zip"
-                  download="gradai-repository.zip"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 font-mono text-xs text-blue-700 hover:underline dark:text-blue-400"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download Source (.zip)
-                </a>
               </div>
             </div>
           </nav>
@@ -538,7 +523,6 @@ function AppShell() {
           {activeTab === 'overview' && (
             <OverviewDashboardView
               experiments={experiments}
-              coreTestsSummary={coreTestsSummary}
               onNavigate={navigateTo}
               onReopenExperiment={handleReopenExperiment}
             />
