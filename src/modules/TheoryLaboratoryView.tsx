@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { useTheme } from '../core/themeContext';
 
 export type TheoryTopicId =
   | 'sequences'
@@ -320,6 +321,8 @@ export function TheoryLaboratoryView({
 }: {
   initialTopic?: TheoryTopicId;
 } = {}) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [activeTopic, setActiveTopic] = useState<TheoryTopicId>(initialTopic ?? 'sequences');
 
   useEffect(() => {
@@ -548,7 +551,7 @@ export function TheoryLaboratoryView({
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Topic Index */}
       <div className="space-y-4 xl:col-span-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
             Real Analysis Theory Laboratory
           </h2>
@@ -564,8 +567,8 @@ export function TheoryLaboratoryView({
                 onClick={() => setActiveTopic(t.id)}
                 className={`min-h-[40px] w-full rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                   activeTopic === t.id
-                    ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/12 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                    ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                 }`}
               >
                 {t.title}
@@ -574,12 +577,12 @@ export function TheoryLaboratoryView({
           </div>
         </div>
 
-        <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-300">
+        <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-300">
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Numerical Evidence vs. Mathematical Proof
           </h3>
           <p>
-            In Real Analysis, a <span className="font-medium text-cyan-700 dark:text-cyan-300">mathematical proof</span> deduces a universal statement for all <span className="font-mono">n ∈ ℕ</span> or all <span className="font-mono">x ∈ D</span> from axioms and verified hypotheses (e.g., completeness of ℝ, L-smoothness, convexity).
+            In Real Analysis, a <span className="font-medium text-blue-700 dark:text-blue-300">mathematical proof</span> deduces a universal statement for all <span className="font-mono">n ∈ ℕ</span> or all <span className="font-mono">x ∈ D</span> from axioms and verified hypotheses (e.g., completeness of ℝ, L-smoothness, convexity).
           </p>
           <p className="text-slate-600 dark:text-slate-400">
             Finite interactive plots and IEEE-754 sampling provide <span className="font-medium text-amber-700 dark:text-amber-300">numerical evidence</span> and counterexample detection—not analytic proofs. Even if 200 grid points satisfy <span className="font-mono">|f(x) − L| &lt; ε</span>, proving a limit holds universally requires algebraic inequalities.
@@ -591,7 +594,7 @@ export function TheoryLaboratoryView({
       <div className="space-y-5 xl:col-span-8">
         {activeTopic === 'sequences' && (
           <div className="space-y-5">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 1. Sequences, Limits, Cauchy Criterion, Boundedness &amp; Monotonicity
               </h3>
@@ -600,23 +603,23 @@ export function TheoryLaboratoryView({
               </p>
 
               <div className="grid grid-cols-1 gap-3 text-xs leading-relaxed md:grid-cols-2">
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
-                  <div className="font-semibold text-cyan-700 dark:text-cyan-300">ε–N Limit &amp; Divergence</div>
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
+                  <div className="font-semibold text-blue-700 dark:text-blue-300">ε–N Limit &amp; Divergence</div>
                   <MathTex block tex="\lim_{n\to\infty} x_n = L \iff \forall \varepsilon > 0,\ \exists N \in \mathbb{N}: n \ge N \implies |x_n - L| < \varepsilon" />
                   <p className="text-slate-600 dark:text-slate-400">
                     If no real limit <span className="font-mono">L</span> satisfies this, <span className="font-mono">(xₙ)</span> diverges—either unboundedly (<span className="font-mono">|xₙ| → ∞</span>) or by bounded oscillation (e.g. <span className="font-mono">(−1)ⁿ</span>).
                   </p>
                 </div>
 
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
-                  <div className="font-semibold text-emerald-700 dark:text-emerald-300">Cauchy Sequence Criterion</div>
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
+                  <div className="font-semibold text-teal-700 dark:text-teal-300">Cauchy Sequence Criterion</div>
                   <MathTex block tex="\forall \varepsilon > 0,\ \exists N \in \mathbb{N}: m, n \ge N \implies |x_m - x_n| < \varepsilon" />
                   <p className="text-slate-600 dark:text-slate-400">
                     By Completeness of ℝ, a sequence converges in ℝ iff it is Cauchy. Checking consecutive gaps <span className="font-mono">|xₙ₊₁ − xₙ|</span> alone is only numerical evidence—only an analytic tail bound for all <span className="font-mono">m &gt; n</span> proves Cauchyness.
                   </p>
                 </div>
 
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                   <div className="font-semibold text-amber-700 dark:text-amber-300">Boundedness &amp; Monotonicity</div>
                   <MathTex block tex="\text{Monotone Convergence: } (x_n \text{ monotone}) \land (\exists M: |x_n| \le M) \implies (x_n) \text{ converges}" />
                   <p className="text-slate-600 dark:text-slate-400">
@@ -624,7 +627,7 @@ export function TheoryLaboratoryView({
                   </p>
                 </div>
 
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Worked Example (Exact Cutoff)</div>
                   <MathTex block tex="x_n = (1-2\alpha)^n x_0,\quad \alpha=0.1,\ x_0=10 \implies x_n = (0.8)^n \cdot 10" />
                   <p className="text-slate-600 dark:text-slate-400">
@@ -637,7 +640,7 @@ export function TheoryLaboratoryView({
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">Learning Rate α</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">{seqAlpha.toFixed(2)}</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">{seqAlpha.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -646,13 +649,13 @@ export function TheoryLaboratoryView({
                     step={0.01}
                     value={seqAlpha}
                     onChange={(e) => setSeqAlpha(Number(e.target.value))}
-                    className="mt-1.5 w-full accent-cyan-500"
+                    className="mt-1.5 w-full accent-blue-600"
                   />
                 </div>
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">Initial x₀</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">{seqX0}</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">{seqX0}</span>
                   </div>
                   <input
                     type="range"
@@ -661,7 +664,7 @@ export function TheoryLaboratoryView({
                     step={1}
                     value={seqX0}
                     onChange={(e) => setSeqX0(Number(e.target.value))}
-                    className="mt-1.5 w-full accent-cyan-500"
+                    className="mt-1.5 w-full accent-blue-600"
                   />
                 </div>
                 <div>
@@ -697,7 +700,7 @@ export function TheoryLaboratoryView({
                     : '∞ (Diverges)'
                 }
                 detail={`Analytical N for |xₙ − 0| < ${seqEps}`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Bounded & Monotone"
@@ -721,7 +724,7 @@ export function TheoryLaboratoryView({
                     ? 'Bounded cycle (not Cauchy)'
                     : 'Diverges'
                 }
-                tone={Math.abs(sequenceDemo.r) < 1 ? 'emerald' : 'amber'}
+                tone={Math.abs(sequenceDemo.r) < 1 ? 'teal' : 'amber'}
               />
             </div>
 
@@ -733,7 +736,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines+markers',
                   name: 'Iterate xₙ',
-                  line: { color: '#06B6D4', width: 2 },
+                  line: { color: '#2563EB', width: 2 },
                 },
                 {
                   x: [0, 30],
@@ -741,7 +744,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: '+ε bound',
-                  line: { color: '#F59E0B', width: 1.2, dash: 'dot' },
+                  line: { color: '#D97706', width: 1.2, dash: 'dot' },
                 },
                 {
                   x: [0, 30],
@@ -749,13 +752,12 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: '-ε bound',
-                  line: { color: '#F59E0B', width: 1.2, dash: 'dot' },
+                  line: { color: '#D97706', width: 1.2, dash: 'dot' },
                 },
               ]}
               layout={{
                 title: {
                   text: 'Interactive ε–N Sequence Convergence Tube',
-                  font: { size: 13, color: '#E2E8F0' },
                 },
                 xaxis: { title: { text: 'Index n' } },
                 yaxis: { title: { text: 'xₙ' } },
@@ -767,7 +769,7 @@ export function TheoryLaboratoryView({
 
         {activeTopic === 'epsdelta' && (
           <div className="space-y-5">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 2. Interactive Epsilon–Delta (ε–δ) Limit Visualizer
               </h3>
@@ -788,8 +790,8 @@ export function TheoryLaboratoryView({
                     }}
                     className={`min-h-[38px] rounded border px-3 py-2 text-left font-mono text-xs transition-colors ${
                       edFnId === fn.id
-                        ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/12 dark:text-cyan-300'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700'
+                        ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     {fn.label}
@@ -797,7 +799,7 @@ export function TheoryLaboratoryView({
                 ))}
               </div>
 
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300">
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300">
                 <MathTex block tex={activeEdSpec.formulaTex} />
                 <p className="text-slate-600 dark:text-slate-400">{activeEdSpec.analyticalNote}</p>
               </div>
@@ -813,7 +815,7 @@ export function TheoryLaboratoryView({
                     step="0.25"
                     value={edA}
                     onChange={(e) => setEdA(Number(e.target.value) || 0)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -826,7 +828,7 @@ export function TheoryLaboratoryView({
                     step="0.25"
                     value={edL}
                     onChange={(e) => setEdL(Number(e.target.value) || 0)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -846,8 +848,8 @@ export function TheoryLaboratoryView({
                 </div>
                 <div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-cyan-700 dark:text-cyan-300">δ</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">{edDelta.toFixed(2)}</span>
+                    <span className="text-blue-700 dark:text-blue-300">δ</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">{edDelta.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -856,7 +858,7 @@ export function TheoryLaboratoryView({
                     step={0.05}
                     value={edDelta}
                     onChange={(e) => setEdDelta(Number(e.target.value))}
-                    className="mt-2 w-full accent-cyan-500"
+                    className="mt-2 w-full accent-blue-600"
                   />
                 </div>
               </div>
@@ -871,13 +873,13 @@ export function TheoryLaboratoryView({
                     ? 'All 200 sampled points inside ε-band (numerical evidence only)'
                     : `Counterexample x* = ${epsDeltaResult.witnessX!.toFixed(3)}`
                 }
-                tone={epsDeltaResult.holdsOnSample ? 'emerald' : 'rose'}
+                tone={epsDeltaResult.holdsOnSample ? 'teal' : 'rose'}
               />
               <MetricCard
                 label="Max |f(x) - L| on (a-δ, a+δ)\\{a}"
                 value={epsDeltaResult.maxDevInDelta.toFixed(4)}
                 detail={`Target threshold ε = ${edEps.toFixed(2)}`}
-                tone={epsDeltaResult.maxDevInDelta < edEps ? 'cyan' : 'rose'}
+                tone={epsDeltaResult.maxDevInDelta < edEps ? 'blue' : 'rose'}
               />
               <MetricCard
                 label="Counterexample Witness"
@@ -903,7 +905,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: 'f(x)',
-                  line: { color: '#38BDF8', width: 2.3 },
+                  line: { color: '#2563EB', width: 2.3 },
                 },
                 {
                   x: [epsDeltaResult.xMin, epsDeltaResult.xMax],
@@ -911,7 +913,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: 'L + ε',
-                  line: { color: '#F59E0B', width: 1.4, dash: 'dash' },
+                  line: { color: '#D97706', width: 1.4, dash: 'dash' },
                 },
                 {
                   x: [epsDeltaResult.xMin, epsDeltaResult.xMax],
@@ -919,7 +921,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: 'L - ε',
-                  line: { color: '#F59E0B', width: 1.4, dash: 'dash' },
+                  line: { color: '#D97706', width: 1.4, dash: 'dash' },
                 },
                 {
                   x: [edA - edDelta, edA - edDelta],
@@ -927,7 +929,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: 'a - δ',
-                  line: { color: '#10B981', width: 1.3, dash: 'dot' },
+                  line: { color: '#0D9488', width: 1.3, dash: 'dot' },
                 },
                 {
                   x: [edA + edDelta, edA + edDelta],
@@ -935,7 +937,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'lines',
                   name: 'a + δ',
-                  line: { color: '#10B981', width: 1.3, dash: 'dot' },
+                  line: { color: '#0D9488', width: 1.3, dash: 'dot' },
                 },
                 {
                   x: [edA],
@@ -943,7 +945,7 @@ export function TheoryLaboratoryView({
                   type: 'scatter',
                   mode: 'markers',
                   name: `Proposed (a=${edA}, L=${edL})`,
-                  marker: { size: 9, color: '#0284C7', line: { color: '#0F172A', width: 1.5 } },
+                  marker: { size: 9, color: '#2563EB', line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 } },
                 },
                 ...(epsDeltaResult.witnessX !== null && epsDeltaResult.witnessY !== null
                   ? [
@@ -953,7 +955,7 @@ export function TheoryLaboratoryView({
                         type: 'scatter' as const,
                         mode: 'markers' as const,
                         name: 'Witness Violation x*',
-                        marker: { size: 11, color: '#F43F5E', symbol: 'x' as const },
+                        marker: { size: 11, color: '#E11D48', symbol: 'x' as const },
                       },
                     ]
                   : []),
@@ -961,7 +963,6 @@ export function TheoryLaboratoryView({
               layout={{
                 title: {
                   text: `ε–δ Neighborhood Box around (a = ${edA}, L = ${edL})`,
-                  font: { size: 13, color: '#E2E8F0' },
                 },
                 xaxis: { title: { text: 'x' } },
                 yaxis: { title: { text: 'f(x)' }, range: [epsDeltaResult.yLo, epsDeltaResult.yHi] },
@@ -970,7 +971,7 @@ export function TheoryLaboratoryView({
             />
 
             {/* Mini Conceptual Check */}
-            <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-[#151B26]">
               <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Conceptual Check: {activeEdSpec.quizQuestion}
               </div>
@@ -983,9 +984,9 @@ export function TheoryLaboratoryView({
                     className={`min-h-[38px] rounded border px-3 py-2 text-left transition-colors ${
                       edQuizChoice === idx
                         ? idx === activeEdSpec.quizCorrectIdx
-                          ? 'border-emerald-500/60 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
+                          ? 'border-teal-600/60 bg-teal-50 text-teal-900 dark:bg-teal-950/30 dark:text-teal-200'
                           : 'border-rose-500/60 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     {opt}
@@ -996,7 +997,7 @@ export function TheoryLaboratoryView({
                 <div
                   className={
                     edQuizChoice === activeEdSpec.quizCorrectIdx
-                      ? 'text-emerald-700 dark:text-emerald-300'
+                      ? 'text-teal-700 dark:text-teal-300'
                       : 'text-rose-700 dark:text-rose-300'
                   }
                 >
@@ -1010,21 +1011,21 @@ export function TheoryLaboratoryView({
 
         {activeTopic === 'continuity' && (
           <div className="space-y-5">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 3. Continuity, Differentiability &amp; The Mean Value Theorem (MVT)
               </h3>
               <div className="grid grid-cols-1 gap-3 text-xs leading-relaxed md:grid-cols-2">
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
-                  <div className="font-semibold text-cyan-700 dark:text-cyan-300">Continuity vs Differentiability</div>
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
+                  <div className="font-semibold text-blue-700 dark:text-blue-300">Continuity vs Differentiability</div>
                   <MathTex block tex="\text{Differentiable at } c \implies \text{Continuous at } c \quad (\text{converse fails!})" />
                   <p className="text-slate-600 dark:text-slate-400">
                     Counterexample: <span className="font-mono">f(x) = |x|</span> is continuous and convex on ℝ, yet has no derivative at <span className="font-mono">x = 0</span>. Because <span className="font-mono">|f&apos;(x)| = 1</span> never vanishes, constant-step GD oscillates endlessly around 0.
                   </p>
                 </div>
 
-                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
-                  <div className="font-semibold text-emerald-700 dark:text-emerald-300">Mean Value Theorem (Lagrange)</div>
+                <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
+                  <div className="font-semibold text-teal-700 dark:text-teal-300">Mean Value Theorem (Lagrange)</div>
                   <MathTex block tex="f \in C[a,b] \text{ diff. on } (a,b) \implies \exists c \in (a,b):\ f'(c) = \frac{f(b)-f(a)}{b-a}" />
                   <p className="text-slate-600 dark:text-slate-400">
                     Worked example on <span className="font-mono">f(x) = x³ − 3x</span> over <span className="font-mono">[0, 2]</span>: secant slope is <span className="font-mono">1</span>, and <span className="font-mono">f&apos;(c) = 3c² − 3 = 1 ⟹ c = 2/√3 ≈ 1.1547 ∈ (0, 2)</span>.
@@ -1036,7 +1037,7 @@ export function TheoryLaboratoryView({
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">MVT Interval Start a</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">a = {mvtA.toFixed(2)}</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">a = {mvtA.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -1045,13 +1046,13 @@ export function TheoryLaboratoryView({
                     step={0.1}
                     value={mvtA}
                     onChange={(e) => setMvtA(Number(e.target.value))}
-                    className="mt-1.5 w-full accent-cyan-500"
+                    className="mt-1.5 w-full accent-blue-600"
                   />
                 </div>
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">MVT Interval End b</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">b = {mvtB.toFixed(2)}</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">b = {mvtB.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -1060,7 +1061,7 @@ export function TheoryLaboratoryView({
                     step={0.1}
                     value={mvtB}
                     onChange={(e) => setMvtB(Number(e.target.value))}
-                    className="mt-1.5 w-full accent-cyan-500"
+                    className="mt-1.5 w-full accent-blue-600"
                   />
                 </div>
               </div>
@@ -1076,13 +1077,13 @@ export function TheoryLaboratoryView({
                   label="Witness Point c ∈ (a, b)"
                   value={mvtDemo.c.toFixed(4)}
                   detail={`f'(c) = ${mvtDemo.tanSlope.toFixed(4)}`}
-                  tone="emerald"
+                  tone="teal"
                 />
                 <MetricCard
                   label="Verification |f'(c) - Secant|"
                   value={Math.abs(mvtDemo.tanSlope - mvtDemo.secantSlope).toExponential(2)}
                   detail="Exact MVT tangent match"
-                  tone="cyan"
+                  tone="blue"
                 />
               </div>
             </div>
@@ -1096,7 +1097,7 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: 'f(x) = x³ - 3x',
-                    line: { color: '#38BDF8', width: 2.3 },
+                    line: { color: '#2563EB', width: 2.3 },
                   },
                   {
                     x: [mvtDemo.a, mvtDemo.b],
@@ -1104,8 +1105,8 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines+markers',
                     name: 'Secant [a, b]',
-                    line: { color: '#F59E0B', width: 2, dash: 'dash' },
-                    marker: { size: 7, color: '#F59E0B' },
+                    line: { color: '#D97706', width: 2, dash: 'dash' },
+                    marker: { size: 7, color: '#D97706' },
                   },
                   {
                     x: mvtDemo.tanXs,
@@ -1113,7 +1114,7 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: `Tangent at c=${mvtDemo.c.toFixed(2)}`,
-                    line: { color: '#10B981', width: 2.5 },
+                    line: { color: '#0D9488', width: 2.5 },
                   },
                   {
                     x: [mvtDemo.c],
@@ -1121,13 +1122,12 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'markers',
                     name: 'MVT Point (c, f(c))',
-                    marker: { size: 9, color: '#F43F5E', line: { color: '#0F172A', width: 1.5 } },
+                    marker: { size: 9, color: '#E11D48', line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 } },
                   },
                 ]}
                 layout={{
                   title: {
                     text: 'Mean Value Theorem: Parallel Secant & Tangent',
-                    font: { size: 13, color: '#E2E8F0' },
                   },
                   xaxis: { title: { text: 'x' } },
                   yaxis: { title: { text: 'f(x)' } },
@@ -1136,7 +1136,7 @@ export function TheoryLaboratoryView({
               />
 
               <div className="space-y-3">
-                <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">Kink Counterexample f(x) = |x| Step α</span>
                     <span className="font-mono text-amber-700 dark:text-amber-300">α = {kinkAlpha.toFixed(2)}</span>
@@ -1159,13 +1159,12 @@ export function TheoryLaboratoryView({
                       type: 'scatter',
                       mode: 'lines+markers',
                       name: 'xₙ on f(x) = |x|',
-                      line: { color: '#F59E0B', width: 2 },
+                      line: { color: '#D97706', width: 2 },
                     },
                   ]}
                   layout={{
                     title: {
                       text: 'Non-Differentiable Kink Oscillation on f(x) = |x|',
-                      font: { size: 13, color: '#E2E8F0' },
                     },
                     xaxis: { title: { text: 'Iteration n' } },
                     yaxis: { title: { text: 'xₙ' } },
@@ -1178,24 +1177,24 @@ export function TheoryLaboratoryView({
         )}
 
         {activeTopic === 'gradients' && (
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               4. Partial Derivatives, Gradients &amp; Steepest Descent Proof
             </h3>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               For a differentiable function <span className="font-mono">f : ℝⁿ → ℝ</span> and unit direction vector <span className="font-mono">u</span> (<span className="font-mono">‖u‖ = 1</span>), the directional derivative measures the instantaneous rate of change along <span className="font-mono">u</span>:
             </p>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <MathTex block tex="D_u f(X) = \lim_{t \to 0} \frac{f(X + tu) - f(X)}{t} = \nabla f(X) \cdot u = \|\nabla f(X)\|\,\|u\|\,\cos\theta" />
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               By the Cauchy–Schwarz inequality, <span className="font-mono">-‖∇f(X)‖ ≤ D_u f(X) ≤ ‖∇f(X)‖</span>. The minimum (steepest descent) occurs uniquely when <span className="font-mono">cos θ = -1</span>:
             </p>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <MathTex block tex="u^* = -\frac{\nabla f(X)}{\|\nabla f(X)\|} \implies X_{n+1} = X_n - \alpha \nabla f(X_n)" />
             </div>
-            <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300">
-              <div className="font-semibold text-cyan-700 dark:text-cyan-300">Worked Example &amp; Geometric Limitation:</div>
+            <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300">
+              <div className="font-semibold text-blue-700 dark:text-blue-300">Worked Example &amp; Geometric Limitation:</div>
               <p>
                 On <span className="font-mono">f(x, y) = x² + 10y²</span> at <span className="font-mono">(5, 2)</span>, <span className="font-mono">∇f(5, 2) = (10, 40)</span>. The steepest descent vector points 4× more strongly in <span className="font-mono">-y</span> than <span className="font-mono">-x</span>, causing zig-zagging across narrow canyons unless step sizes respect <span className="font-mono">α &lt; 2/λ_{'{max}'} = 2/20 = 0.1</span> or Momentum/Adam smooth the path.
               </p>
@@ -1204,24 +1203,24 @@ export function TheoryLaboratoryView({
         )}
 
         {activeTopic === 'convexity' && (
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               5. Convexity, Second-Order Conditions &amp; Global Guarantees
             </h3>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               A function <span className="font-mono">f : ℝⁿ → ℝ</span> on a convex set is convex iff for all <span className="font-mono">x, y</span> and <span className="font-mono">t ∈ [0, 1]</span>:
             </p>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <MathTex block tex="f(tx + (1-t)y) \le t f(x) + (1-t) f(y)" />
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               If <span className="font-mono">f ∈ C²</span>, convexity holds iff its Hessian matrix is positive semidefinite everywhere:
             </p>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <MathTex block tex="H(X) = \nabla^2 f(X) \succeq 0 \iff \lambda_i(H(X)) \ge 0 \;\; \forall i" />
             </div>
-            <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300">
-              <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+            <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300">
+              <div className="font-semibold text-teal-700 dark:text-teal-400">
                 ● Mathematical Guarantee (Convex Case):
               </div>
               <p>
@@ -1240,14 +1239,14 @@ export function TheoryLaboratoryView({
 
         {activeTopic === 'taylor' && (
           <div className="space-y-5">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 6. Taylor Polynomial Laboratory (Degree k = 1..5) &amp; Lagrange Remainder
               </h3>
               <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                 For <span className="font-mono">f(x) = sin(x) + 0.2x² ∈ C^∞(ℝ)</span>, the <span className="font-mono">k</span>-th Taylor polynomial <span className="font-mono">T_k(x)</span> around <span className="font-mono">x₀</span> matches derivatives through order <span className="font-mono">k</span>, with remainder bounded via <span className="font-mono">|R_k(x)| ≤ M_{'{k+1}'} |x − x₀|^(k+1) / (k+1)!</span>.
               </p>
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                 <MathTex block tex="T_k(x) = \sum_{m=0}^{k} \frac{f^{(m)}(x_0)}{m!}(x - x_0)^m,\qquad |f(x) - T_k(x)| \le \frac{\sup_{\xi}|f^{(k+1)}(\xi)|}{(k+1)!}|x - x_0|^{k+1}" />
               </div>
 
@@ -1262,8 +1261,8 @@ export function TheoryLaboratoryView({
                         onClick={() => setTaylorDegree(deg)}
                         className={`min-h-[36px] flex-1 rounded border py-1.5 font-mono text-xs transition-colors ${
                           taylorDegree === deg
-                            ? 'border-cyan-500/70 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-200'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700'
+                            ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-200'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         k={deg}
@@ -1274,7 +1273,7 @@ export function TheoryLaboratoryView({
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">Expansion Point x₀</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300">{taylorX0.toFixed(1)}</span>
+                    <span className="font-mono text-blue-700 dark:text-blue-300">{taylorX0.toFixed(1)}</span>
                   </div>
                   <input
                     type="range"
@@ -1283,7 +1282,7 @@ export function TheoryLaboratoryView({
                     step={0.1}
                     value={taylorX0}
                     onChange={(e) => setTaylorX0(Number(e.target.value))}
-                    className="mt-2 w-full accent-cyan-500"
+                    className="mt-2 w-full accent-blue-600"
                   />
                 </div>
                 <div>
@@ -1309,13 +1308,13 @@ export function TheoryLaboratoryView({
                 label={`Max Observed |f - T_${taylorDegree}|`}
                 value={taylorData.observedMaxError.toExponential(3)}
                 detail={`Over [x₀ - ${taylorHalfWidth}, x₀ + ${taylorHalfWidth}]`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Lagrange Remainder Bound"
                 value={taylorData.maxLagrangeBound.toExponential(3)}
                 detail={`M_${taylorDegree + 1} = ${taylorData.nextDerivBound.toFixed(1)}`}
-                tone="emerald"
+                tone="teal"
               />
               <MetricCard
                 label="Bound Verification"
@@ -1325,7 +1324,7 @@ export function TheoryLaboratoryView({
                     : '▲ Exceeds Bound'
                 }
                 detail="Assumes f ∈ C^(k+1)"
-                tone="emerald"
+                tone="teal"
               />
             </div>
 
@@ -1338,7 +1337,7 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: 'Exact f(x)',
-                    line: { color: '#38BDF8', width: 2.5 },
+                    line: { color: '#2563EB', width: 2.5 },
                   },
                   {
                     x: taylorData.xs,
@@ -1346,7 +1345,7 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: `Taylor T_${taylorDegree}(x)`,
-                    line: { color: '#10B981', width: 2, dash: 'dash' },
+                    line: { color: '#0D9488', width: 2, dash: 'dash' },
                   },
                   {
                     x: [taylorX0],
@@ -1354,13 +1353,12 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'markers',
                     name: `x₀ = ${taylorX0.toFixed(1)}`,
-                    marker: { size: 9, color: '#F43F5E', line: { color: '#0F172A', width: 1.5 } },
+                    marker: { size: 9, color: '#E11D48', line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 } },
                   },
                 ]}
                 layout={{
                   title: {
                     text: `f(x) vs T_${taylorDegree}(x) around x₀ = ${taylorX0.toFixed(1)}`,
-                    font: { size: 13, color: '#E2E8F0' },
                   },
                   xaxis: { title: { text: 'x' } },
                   yaxis: { title: { text: 'y' } },
@@ -1376,7 +1374,7 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: `Observed |f(x) - T_${taylorDegree}(x)|`,
-                    line: { color: '#F59E0B', width: 2 },
+                    line: { color: '#D97706', width: 2 },
                   },
                   {
                     x: taylorData.xs,
@@ -1384,13 +1382,12 @@ export function TheoryLaboratoryView({
                     type: 'scatter',
                     mode: 'lines',
                     name: 'Lagrange Bound',
-                    line: { color: '#10B981', width: 1.8, dash: 'dot' },
+                    line: { color: '#0D9488', width: 1.8, dash: 'dot' },
                   },
                 ]}
                 layout={{
                   title: {
                     text: 'Approximation Error vs Lagrange Remainder Envelope',
-                    font: { size: 13, color: '#E2E8F0' },
                   },
                   xaxis: { title: { text: 'x' } },
                   yaxis: { title: { text: 'Error Magnitude' }, type: 'log' },
@@ -1403,7 +1400,7 @@ export function TheoryLaboratoryView({
 
         {activeTopic === 'proofs' && (
           <div className="space-y-5">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 7. Step-by-Step Real Analysis Proof Laboratory
               </h3>
@@ -1419,8 +1416,8 @@ export function TheoryLaboratoryView({
                     }}
                     className={`min-h-[40px] rounded border px-3 py-2 text-left text-xs font-medium transition-colors ${
                       activeProofId === pw.id
-                        ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/12 dark:text-cyan-300'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700'
+                        ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     {pw.title}
@@ -1429,14 +1426,14 @@ export function TheoryLaboratoryView({
               </div>
             </div>
 
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 text-xs dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 text-xs dark:border-slate-800 dark:bg-[#151B26]">
               <div className="space-y-1">
                 <div className="font-semibold text-amber-700 dark:text-amber-300">Hypotheses / Assumptions</div>
                 <p className="text-slate-700 dark:text-slate-300">{activeProof.assumptions}</p>
               </div>
 
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
-                <div className="mb-1 font-semibold text-cyan-700 dark:text-cyan-300">Theorem Statement</div>
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
+                <div className="mb-1 font-semibold text-blue-700 dark:text-blue-300">Theorem Statement</div>
                 <MathTex block tex={activeProof.statementTex} />
               </div>
 
@@ -1451,21 +1448,21 @@ export function TheoryLaboratoryView({
                       setRevealedSteps((s) => Math.min(activeProof.steps.length, s + 1))
                     }
                     disabled={revealedSteps >= activeProof.steps.length}
-                    className="min-h-[36px] rounded bg-cyan-600 px-3 py-1.5 font-semibold text-white hover:bg-cyan-500 disabled:opacity-40 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+                    className="min-h-[36px] rounded bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-600 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
                   >
                     Reveal Next Step
                   </button>
                   <button
                     type="button"
                     onClick={() => setRevealedSteps(activeProof.steps.length)}
-                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 dark:hover:border-slate-500"
+                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200 dark:hover:border-slate-500"
                   >
                     Reveal All
                   </button>
                   <button
                     type="button"
                     onClick={() => setRevealedSteps(1)}
-                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-600 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-400 dark:hover:text-slate-200"
+                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-600 hover:text-slate-900 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-400 dark:hover:text-slate-200"
                   >
                     Reset
                   </button>
@@ -1476,9 +1473,9 @@ export function TheoryLaboratoryView({
                 {activeProof.steps.slice(0, revealedSteps).map((step) => (
                   <div
                     key={step.title}
-                    className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]"
+                    className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]"
                   >
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-300">{step.title}</div>
+                    <div className="font-semibold text-teal-700 dark:text-teal-300">{step.title}</div>
                     <MathTex block tex={step.tex} />
                     <p className="text-slate-600 dark:text-slate-400">{step.prose}</p>
                   </div>
@@ -1492,7 +1489,7 @@ export function TheoryLaboratoryView({
                 </div>
               )}
 
-              <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#11161F]">
                 <div className="font-semibold text-slate-900 dark:text-slate-100">
                   Proof Check: {activeProof.question}
                 </div>
@@ -1507,7 +1504,7 @@ export function TheoryLaboratoryView({
                           ? idx === activeProof.correctIdx
                             ? 'border-emerald-500/60 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
                             : 'border-rose-500/60 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-300 dark:hover:border-slate-700'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {opt}
@@ -1518,7 +1515,7 @@ export function TheoryLaboratoryView({
                   <div
                     className={
                       proofQuizChoice === activeProof.correctIdx
-                        ? 'text-emerald-700 dark:text-emerald-300'
+                        ? 'text-teal-700 dark:text-teal-300'
                         : 'text-rose-700 dark:text-rose-300'
                     }
                   >

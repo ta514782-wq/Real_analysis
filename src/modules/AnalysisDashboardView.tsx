@@ -171,8 +171,8 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines+markers',
             name: `a_n = (${seqRatio.toFixed(2)})^n`,
-            line: { color: '#06B6D4', width: 2 },
-            marker: { size: 6, color: '#38BDF8' },
+            line: { color: '#2563EB', width: 2 },
+            marker: { size: 6, color: '#2563EB' },
           },
           {
             x: [1, 24],
@@ -180,13 +180,13 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines',
             name: 'Limit L = 0',
-            line: { color: '#10B981', width: 1.5, dash: 'dot' },
+            line: { color: '#0D9488', width: 1.5, dash: 'dot' },
           },
         ],
         layout: {
           title: {
             text: `Geometric Sequence Preview: a_n = r^n (r = ${seqRatio.toFixed(2)})`,
-            font: { size: 13, color: '#E2E8F0' },
+            font: { size: 13 },
           },
           xaxis: { title: { text: 'Index n' } },
           yaxis: { title: { text: 'a_n' } },
@@ -216,7 +216,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines',
             name: 'sin(x)',
-            line: { color: '#06B6D4', width: 2.5 },
+            line: { color: '#2563EB', width: 2.5 },
           },
           {
             x: xs,
@@ -224,7 +224,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines',
             name: 'P_1(x) = x',
-            line: { color: '#F59E0B', width: 1.5, dash: 'dot' },
+            line: { color: '#D97706', width: 1.5, dash: 'dot' },
           },
           {
             x: xs,
@@ -232,7 +232,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines',
             name: 'P_3(x)',
-            line: { color: '#A78BFA', width: 1.8, dash: 'dash' },
+            line: { color: '#7C3AED', width: 1.8, dash: 'dash' },
           },
           {
             x: xs,
@@ -240,13 +240,13 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             type: 'scatter',
             mode: 'lines',
             name: 'P_5(x)',
-            line: { color: '#10B981', width: 2 },
+            line: { color: '#0D9488', width: 2 },
           },
         ],
         layout: {
           title: {
             text: 'Taylor Polynomial Comparison for sin(x) around x = 0',
-            font: { size: 13, color: '#E2E8F0' },
+            font: { size: 13 },
           },
           xaxis: { title: { text: 'x' } },
           yaxis: { title: { text: 'Value' }, range: [-2.2, 2.2] },
@@ -274,7 +274,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         type: 'scatter',
         mode: 'lines',
         name: 'f(x)',
-        line: { color: '#06B6D4', width: 2.5 },
+        line: { color: '#2563EB', width: 2.5 },
       },
       {
         x: xs,
@@ -282,7 +282,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         type: 'scatter',
         mode: 'lines',
         name: "f'(x)",
-        line: { color: '#A78BFA', width: 1.8, dash: 'dash' },
+        line: { color: '#7C3AED', width: 1.8, dash: 'dash' },
       },
     ];
 
@@ -295,7 +295,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         type: 'scatter',
         mode: 'lines',
         name: `Tangent at x=${probeX.toFixed(2)}`,
-        line: { color: '#F59E0B', width: 2 },
+        line: { color: '#D97706', width: 2 },
       });
       traces.push({
         x: [probeX],
@@ -303,7 +303,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         type: 'scatter',
         mode: 'markers',
         name: 'Probe Point',
-        marker: { size: 9, color: '#F59E0B' },
+        marker: { size: 9, color: '#D97706' },
       });
     }
 
@@ -314,7 +314,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         type: 'scatter',
         mode: 'markers',
         name: 'Stationary Pts (Num.)',
-        marker: { size: 9, color: '#10B981', symbol: 'diamond' },
+        marker: { size: 9, color: '#0D9488', symbol: 'diamond' },
       });
     }
 
@@ -323,7 +323,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
       layout: {
         title: {
           text: `Function, Derivative & Tangent Line: ${analysis.data.normalized}`,
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'x' } },
         yaxis: { title: { text: 'Value' } },
@@ -333,25 +333,22 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      {/* Header */}
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-cyan-700 dark:text-cyan-400">
-              DASHBOARD 01 · REAL ANALYSIS WORKSPACE
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              MATHEMATICAL ANALYSIS LAB
+            <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+              Mathematical Analysis Laboratory
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Explore mathematical functions, derivatives, limits, sequences and real analysis concepts.
+              Symbolic differentiation, limit witnesses, sequence convergence, Taylor polynomials, and formal proof checks.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => onNavigate('explorer')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               Open Function Explorer
               <ArrowRight className="h-3.5 w-3.5" />
@@ -359,7 +356,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
             <button
               type="button"
               onClick={() => onNavigate('theory_proofs')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
             >
               Proof Laboratory
             </button>
@@ -367,7 +364,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         </div>
       </section>
 
-      {/* Dashboard Overview Cards (4 Required Pillars) */}
+      {/* Dashboard Overview Cards */}
       <section aria-label="Analysis Overview Pillars" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {OVERVIEW_PILLARS.map((card) => {
           const Icon = card.icon;
@@ -376,20 +373,20 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
               key={card.id}
               type="button"
               onClick={() => onNavigate(card.id)}
-              className="group flex min-h-[108px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-cyan-500/60 dark:border-slate-800 dark:bg-[#0F141D]"
+              className="group flex min-h-[108px] flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 text-left transition-colors hover:border-blue-500/60 dark:border-slate-800 dark:bg-[#151B26]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {card.title}
                 </span>
-                <Icon className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                <Icon className="h-4 w-4 text-blue-700 dark:text-blue-400" />
               </div>
               <div className="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {card.metric}
               </div>
               <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                 <span className="truncate">{card.detail}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-cyan-700 transition-transform group-hover:translate-x-0.5 dark:text-cyan-400" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-blue-700 transition-transform group-hover:translate-x-0.5 dark:text-blue-400" />
               </div>
             </button>
           );
@@ -397,7 +394,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
       </section>
 
       {/* Live Symbolic Probe & Interactive Visualizations */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div>
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -421,8 +418,8 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                 onClick={() => setPreviewTab(id)}
                 className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   previewTab === id
-                    ? 'border-cyan-500 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                    ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                 }`}
               >
                 {label}
@@ -443,8 +440,8 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                       onClick={() => setProbeExpr(expr)}
                       className={`min-h-[34px] rounded border px-2 py-1 font-mono text-xs transition-colors ${
                         probeExpr === expr
-                          ? 'border-cyan-500 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                          ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                       }`}
                     >
                       {expr}
@@ -461,7 +458,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                     type="text"
                     value={probeExpr}
                     onChange={(e) => setProbeExpr(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                    className="mt-1.5 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                   />
                 </div>
 
@@ -482,18 +479,18 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                     step={0.05}
                     value={probeX}
                     onChange={(e) => setProbeX(Number(e.target.value))}
-                    className="mt-1.5 w-full accent-amber-500"
+                    className="mt-1.5 w-full accent-amber-600"
                   />
                 </div>
 
                 {analysis.error ? (
-                  <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
-                    ✖ {analysis.error}
+                  <div className="rounded-md border border-rose-500/40 bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
+                    {analysis.error}
                   </div>
                 ) : (
                   analysis.data && (
                     <div className="space-y-3">
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                      <div className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                         <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           Symbolic f(x) &amp; Analytical Derivatives
                         </div>
@@ -505,7 +502,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                           label={`f(${probeX.toFixed(1)}) / f'(${probeX.toFixed(1)})`}
                           value={Number.isFinite(analysis.fx0) ? analysis.fx0.toFixed(2) : 'Undef'}
                           detail={`Slope = ${Number.isFinite(analysis.fp0) ? analysis.fp0.toFixed(2) : 'Undef'}`}
-                          tone="cyan"
+                          tone="blue"
                         />
                         <MetricCard
                           label="Stationary Pts in [-3.5, 3.5]"
@@ -521,14 +518,14 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
 
             {previewTab === 'sequence' && (
               <div className="space-y-4">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#11161F]">
                   <MathTex block tex="a_n = r^n, \quad |r| < 1 \implies \lim_{n \to \infty} a_n = 0" />
                   <div className="mt-3">
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ah-seqr" className="font-medium text-slate-700 dark:text-slate-300">
                         Ratio r
                       </label>
-                      <span className="font-mono text-cyan-700 dark:text-cyan-300">
+                      <span className="font-mono text-blue-700 dark:text-blue-300">
                         r = {seqRatio.toFixed(2)} ({Math.abs(seqRatio) < 1 ? 'Converges to 0' : 'Does not decay to 0'})
                       </span>
                     </div>
@@ -540,14 +537,14 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                       step={0.05}
                       value={seqRatio}
                       onChange={(e) => setSeqRatio(Number(e.target.value))}
-                      className="mt-2 w-full accent-cyan-500"
+                      className="mt-2 w-full accent-blue-600"
                     />
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('theory_sequences')}
-                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 dark:bg-cyan-500/15 dark:text-cyan-300"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
                 >
                   Open Full Sequence &amp; ε–N Analyzer
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -557,7 +554,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
 
             {previewTab === 'taylor' && (
               <div className="space-y-4">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#11161F]">
                   <MathTex
                     block
                     tex="\sin(x) \approx P_5(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!}"
@@ -569,7 +566,7 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                 <button
                   type="button"
                   onClick={() => onNavigate('theory_taylor')}
-                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 dark:bg-cyan-500/15 dark:text-cyan-300"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
                 >
                   Open Interactive Taylor Lab (k = 1..5)
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -584,12 +581,12 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
         </div>
       </section>
 
-      {/* Interactive Workspace Cards (All Real Modules) */}
+      {/* Interactive Workspace Directory */}
       <section className="space-y-3">
-        <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-          Interactive Real Analysis Workspaces
+        <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+          Real Analysis Workspaces
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-800">
           {WORKSPACE_MODULES.map((tool) => {
             const Icon = tool.icon;
             return (
@@ -597,24 +594,24 @@ export function AnalysisDashboardView({ onNavigate }: AnalysisDashboardViewProps
                 key={tool.step + tool.title}
                 type="button"
                 onClick={() => onNavigate(tool.id)}
-                className="group flex min-h-[124px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-cyan-500/60 dark:border-slate-800 dark:bg-[#0F141D]"
+                className="group flex flex-col justify-between bg-white p-4 text-left transition-colors hover:bg-slate-50 dark:bg-[#151B26] dark:hover:bg-[#19202D]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-cyan-700 dark:text-cyan-400">
-                      Module {tool.step}
+                    <span className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {tool.step}
                     </span>
-                    <Icon className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400" />
+                    <Icon className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-blue-700 dark:group-hover:text-blue-400" />
                   </div>
                   <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {tool.title}
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {tool.description}
                   </p>
                 </div>
-                <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-cyan-700 dark:text-cyan-400">
-                  Open tool
+                <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400">
+                  Open
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>

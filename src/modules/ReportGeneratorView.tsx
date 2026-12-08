@@ -106,7 +106,7 @@ export function ReportGeneratorView() {
             type: 'scatter',
             mode: 'lines+markers',
             name: 'f(xₙ)',
-            line: { color: '#06B6D4', width: 2 },
+            line: { color: '#2563EB', width: 2 },
           },
           {
             x: reportRun.res1D.history.map((h) => h.iteration),
@@ -115,13 +115,12 @@ export function ReportGeneratorView() {
             mode: 'lines',
             name: 'xₙ',
             yaxis: 'y2',
-            line: { color: '#F59E0B', width: 1.8, dash: 'dot' },
+            line: { color: '#D97706', width: 1.8, dash: 'dot' },
           },
         ],
         layout: {
           title: {
             text: 'Report Convergence Preview: f(xₙ) & xₙ',
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'Iteration n' } },
           yaxis: { title: { text: 'f(xₙ)' } },
@@ -144,7 +143,7 @@ export function ReportGeneratorView() {
             type: 'scatter',
             mode: 'lines+markers',
             name: 'f(xₙ, yₙ)',
-            line: { color: '#06B6D4', width: 2 },
+            line: { color: '#2563EB', width: 2 },
           },
           {
             x: reportRun.res2D.history.map((h) => h.iteration),
@@ -153,13 +152,12 @@ export function ReportGeneratorView() {
             mode: 'lines',
             name: '‖∇f‖',
             yaxis: 'y2',
-            line: { color: '#F59E0B', width: 1.8, dash: 'dot' },
+            line: { color: '#D97706', width: 1.8, dash: 'dot' },
           },
         ],
         layout: {
           title: {
             text: `Report Convergence Preview (${reportRun.res2D.algorithm.toUpperCase()})`,
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'Iteration n' } },
           yaxis: { title: { text: 'f(Xₙ)' } },
@@ -233,9 +231,9 @@ export function ReportGeneratorView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Report Builder */}
       <div className="space-y-5 xl:col-span-5">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Module 6 · Mathematical Report Generator
+            Mathematical Report Generator
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Compile a downloadable PDF laboratory report and CSV iteration log containing symbolic derivatives, optimization metrics, interpretation, and limitations.
@@ -250,7 +248,7 @@ export function ReportGeneratorView() {
               type="text"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
 
@@ -263,7 +261,7 @@ export function ReportGeneratorView() {
               type="text"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
 
@@ -277,7 +275,7 @@ export function ReportGeneratorView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -291,7 +289,7 @@ export function ReportGeneratorView() {
                 step="any"
                 value={x0Input}
                 onChange={(e) => setX0Input(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -306,7 +304,7 @@ export function ReportGeneratorView() {
                   step="any"
                   value={y0Input}
                   onChange={(e) => setY0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
             )}
@@ -321,7 +319,7 @@ export function ReportGeneratorView() {
                 step="0.01"
                 value={alphaInput}
                 onChange={(e) => setAlphaInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -334,7 +332,7 @@ export function ReportGeneratorView() {
                 type="number"
                 value={maxIterInput}
                 onChange={(e) => setMaxIterInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -347,7 +345,7 @@ export function ReportGeneratorView() {
                 type="text"
                 value={tolInput}
                 onChange={(e) => setTolInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -360,7 +358,7 @@ export function ReportGeneratorView() {
                   id="rep-algo"
                   value={algorithm}
                   onChange={(e) => setAlgorithm(e.target.value as OptimizerAlgorithm)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   <option value="gd">Batch GD</option>
                   <option value="momentum">Momentum</option>
@@ -380,7 +378,7 @@ export function ReportGeneratorView() {
               rows={3}
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
 
@@ -393,16 +391,16 @@ export function ReportGeneratorView() {
               rows={2}
               value={limitations}
               onChange={(e) => setLimitations(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
 
-          <label className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300">
+          <label className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300">
             <input
               type="checkbox"
               checked={includeSavedExperiments}
               onChange={(e) => setIncludeSavedExperiments(e.target.checked)}
-              className="accent-cyan-500"
+              className="accent-blue-600"
             />
             <span>Include saved experiments comparison table (from browser storage)</span>
           </label>
@@ -412,7 +410,7 @@ export function ReportGeneratorView() {
               type="button"
               onClick={handleExportPdf}
               disabled={!activeResult}
-              className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-md bg-cyan-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-40 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 whitespace-nowrap"
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-40 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500 whitespace-nowrap"
             >
               <FileText className="h-4 w-4" />
               Download PDF Report
@@ -421,7 +419,7 @@ export function ReportGeneratorView() {
               type="button"
               onClick={handleExportCsv}
               disabled={!activeResult}
-              className="flex min-h-[42px] items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-800 hover:border-cyan-500/50 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 whitespace-nowrap"
+              className="flex min-h-[42px] items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-800 hover:border-blue-500/50 disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200 whitespace-nowrap"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -447,7 +445,7 @@ export function ReportGeneratorView() {
                 value={activeResult.statusLabel}
                 tone={
                   activeResult.status.startsWith('converged')
-                    ? 'emerald'
+                    ? 'teal'
                     : activeResult.status === 'diverged'
                     ? 'rose'
                     : 'amber'
@@ -457,7 +455,7 @@ export function ReportGeneratorView() {
                 label="Iterations Logged"
                 value={String(activeResult.totalIterations)}
                 detail={`α = ${activeResult.alpha}`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Final Objective"
@@ -475,7 +473,7 @@ export function ReportGeneratorView() {
               />
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-2 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-2 dark:border-slate-800 dark:bg-[#151B26]">
               <div className="text-xs text-slate-600 dark:text-slate-400">Symbolic Expressions Included in Report</div>
               <MathTex
                 block

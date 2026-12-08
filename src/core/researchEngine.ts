@@ -216,7 +216,6 @@ export function runResearchBenchmarkSuite(): ResearchBenchmarkSuiteResult {
   const rows: ResearchDatasetBenchmarkRow[] = [];
   const suiteStart = performance.now();
 
-  // Dataset 1: Exact Analytical Quadratic f(x) = x^2 (Known solution x*=0, contraction r = 1 - 2*alpha)
   for (const cfg of [
     { label: 'Batch GD (α = 0.10)', alpha: 0.1, maxIter: 200 },
     { label: 'Batch GD (α = 0.01)', alpha: 0.01, maxIter: 200 },
@@ -240,7 +239,6 @@ export function runResearchBenchmarkSuite(): ResearchBenchmarkSuiteResult {
     });
   }
 
-  // Dataset 2: Ill-Conditioned Anisotropic 2D Valley f(x, y) = x^2 + 8*y^2
   const opt2dConfigs: { alg: OptimizerAlgorithm; label: string; alpha: number }[] = [
     { alg: 'gd', label: 'Batch GD (α = 0.09)', alpha: 0.09 },
     { alg: 'momentum', label: 'Momentum (α = 0.09)', alpha: 0.09 },
@@ -267,7 +265,6 @@ export function runResearchBenchmarkSuite(): ResearchBenchmarkSuiteResult {
     });
   }
 
-  // Dataset 3: Non-Convex Double Well f(x,y) = x^4 - 2x^2 + y^2 (known global min at (+-1, 0), f* = -1)
   for (const cfg of opt2dConfigs) {
     const t0 = performance.now();
     const res = runGradientDescent2D('x**4 - 2*x**2 + y**2', 1.8, 1.4, 0.06, 250, 1e-5, cfg.alg);
@@ -288,7 +285,6 @@ export function runResearchBenchmarkSuite(): ResearchBenchmarkSuiteResult {
     });
   }
 
-  // Dataset 4: Built-in Tabular ML Regression (Study Hours & Attendance -> Exam Score, plus Housing)
   const builtins = getBuiltinDatasets();
   const studyDs = builtins[0];
   const mlConfigs: { opt: MLOptimizerType; label: string; lr: number; epochs: number }[] = [
@@ -362,14 +358,14 @@ export interface PracticalAppSpec {
 export const PRACTICAL_APP_SPECS: PracticalAppSpec[] = [
   {
     id: 'production_cost',
-    title: '1. Production Unit Cost & Inventory Sizing Minimization',
+    title: 'Production Unit Cost & Batch Sizing',
     domainLabel: 'Operations & Economic Modeling',
     dataOriginLabel: 'Illustrative Synthetic Model',
     practicalProblem:
-      'A small workshop faces quadratically rising overtime/setup penalties and holding costs per batch size x (hundreds of units): find cost-minimizing production batch size x*.',
+      'A workshop faces quadratically rising overtime/setup penalties and holding costs per batch size x (hundreds of units): find cost-minimizing production batch size x*.',
     formulation:
       'Minimize C(x) = 2(x − 4.5)² + 18 in USD-equivalent cost index starting from an oversized initial schedule x₀.',
-    objectiveTex: 'C(x) = 2(x - 4.5)^2 + 18,\\quad C\'(x) = 4(x - 4.5)',
+    objectiveTex: "C(x) = 2(x - 4.5)^2 + 18,\\quad C'(x) = 4(x - 4.5)",
     assumptions:
       'Illustrative strictly convex cost curve on x > 0 (L = 4); global optimality guaranteed for step size 0 < α < 2/L = 0.5.',
     methodUsed: '1D Gradient Descent Engine (runGradientDescent1D)',
@@ -377,23 +373,23 @@ export const PRACTICAL_APP_SPECS: PracticalAppSpec[] = [
   },
   {
     id: 'housing_pricing',
-    title: '2. Housing Valuation Error Minimization (MSE & Ridge)',
+    title: 'Housing Valuation Error Minimization',
     domainLabel: 'Applied Data Science & Regression',
     dataOriginLabel: 'Synthetic Benchmark Dataset',
     practicalProblem:
       'Predict residential property value from living area and room count while suppressing overfitting on small tabular records.',
     formulation:
-      'Minimize regularized Mean Squared Error over Z-score standardized features using Batch GD, Adam, and closed-form Ridge reference.',
+      'Minimize regularized Mean Squared Error over Z-score standardized features using Adam and closed-form Ridge reference.',
     objectiveTex:
       '\\min_{w,b} \\frac{1}{2m}\\sum_{i=1}^m (w^T z^{(i)} + b - y^{(i)})^2 + \\frac{\\lambda}{2m}\\|w\\|_2^2',
     assumptions:
-      'Uses GradAI built-in synthetic Housing Pricing dataset (not municipal tax records); train/validation split prevents data leakage.',
+      'Uses GradAI built-in synthetic Housing Pricing dataset; train/validation split prevents data leakage.',
     methodUsed: 'From-Scratch ML Regression Pipeline (trainLinearRegressionFromScratch)',
     workspaceId: 'ml',
   },
   {
     id: 'valley_optimizer',
-    title: '3. Ill-Conditioned Parameter Calibration (GD vs Adam)',
+    title: 'Ill-Conditioned Parameter Calibration',
     domainLabel: 'Numerical Engineering Calibration',
     dataOriginLabel: 'Illustrative Synthetic Model',
     practicalProblem:
@@ -408,11 +404,11 @@ export const PRACTICAL_APP_SPECS: PracticalAppSpec[] = [
   },
   {
     id: 'stability_tuning',
-    title: '4. Step-Size α Safety Threshold Selection',
+    title: 'Step-Size α Stability Threshold Selection',
     domainLabel: 'Numerical Stability & Control',
     dataOriginLabel: 'Illustrative Synthetic Model',
     practicalProblem:
-      'Determine whether a chosen gradient step size α remains contractive (monotonic), oscillates, or blows up numerically on quadratic error curvature.',
+      'Determine whether a chosen gradient step size α remains contractive (monotonic), oscillates, or diverges numerically on quadratic error curvature.',
     formulation:
       'Test a user-chosen step size α on f(x) = x² (L = 2, theoretical stability limit α < 2/L = 1.0) from x₀ = 10.',
     objectiveTex: 'x_n = (1 - 2\\alpha)^n x_0,\\quad |1 - 2\\alpha| < 1 \\iff 0 < \\alpha < 1',
@@ -448,7 +444,7 @@ export function executePracticalApplication(
         { label: 'Optimal Batch Size x*', value: `${res.finalX.toFixed(4)} (${optimalUnits.toFixed(1)} units)` },
         { label: 'Minimum Cost Index C(x*)', value: res.finalFx.toFixed(4) },
         { label: 'Iterations Required', value: String(res.totalIterations) },
-        { label: 'Cost Reduction vs x₀', value: `${((res.history[0].fx - res.finalFx)).toFixed(2)} pts` },
+        { label: 'Cost Reduction vs x₀', value: `${(res.history[0].fx - res.finalFx).toFixed(2)} pts` },
       ],
       interpretation: `Starting from schedule x₀ = ${x0.toFixed(2)} (${(x0 * 100).toFixed(0)} units), Gradient Descent converged (${res.statusLabel}) in ${res.totalIterations} iterations to x* = ${res.finalX.toFixed(4)}, matching analytical stationary root x* = 4.5000.`,
     };
@@ -502,7 +498,6 @@ export function executePracticalApplication(
     };
   }
 
-  // stability_tuning
   const alpha = Math.max(0.01, Math.min(1.25, Number.isFinite(paramValue) ? paramValue : 0.15));
   const res = runGradientDescent1D('x^2', 10, alpha, 40, 1e-6);
   const r = 1 - 2 * alpha;
@@ -591,13 +586,11 @@ export function buildLiveImpactMetrics(
 } {
   const t0 = performance.now();
 
-  // 1. Live BigNumber vs Float64 finite difference precision at h = 1e-16 on x^3 at x=2
   const fdPts = computeHighPrecisionFiniteDifferences1D('x^3', 2, [-16]);
   const pt16 = fdPts[0];
   const floatErr = pt16 ? pt16.floatCentralErr : NaN;
   const bigErr = pt16 ? pt16.bigCentralErr : NaN;
 
-  // 2. Live Optimizer efficiency comparison on ill-conditioned x^2 + 8*y^2
   const gdValley = runGradientDescent2D('x**2 + 8*y**2', 3.5, 1.5, 0.08, 300, 1e-5, 'gd');
   const momValley = runGradientDescent2D('x**2 + 8*y**2', 3.5, 1.5, 0.08, 300, 1e-5, 'momentum');
   const iterReductionPct =
@@ -605,7 +598,6 @@ export function buildLiveImpactMetrics(
       ? ((gdValley.totalIterations - momValley.totalIterations) / gdValley.totalIterations) * 100
       : 0;
 
-  // 3. Live ML validation metrics on built-in Study Dataset
   const studyDs = getBuiltinDatasets()[0];
   const mlRun = trainLinearRegressionFromScratch({
     dataset: studyDs,
@@ -618,14 +610,9 @@ export function buildLiveImpactMetrics(
     seed: 2026,
   });
 
-  // 4. Live analytical vs computed contraction check at alpha=0.1, n=20, x0=10
   const contraction = compareManualVsComputedContraction(10, 0.1, 20);
-
-  // 5. Live L'Hôpital limit check
   const lim = evaluateSymbolicLimit('sin(x) / x', '0');
   const limErr = Math.abs(Number(lim.limitValue) - 1);
-
-  // 6. AST gradient norm at exact origin for x^2 + 2y^2
   const expr2d = analyzeExpression('x**2 + 2*y**2', { allowedDimensions: [2] });
   const [gx0, gy0] = expr2d.evalGrad(0, 0);
   const originGrad = Math.hypot(gx0, gy0);
@@ -637,12 +624,12 @@ export function buildLiveImpactMetrics(
       id: 'ind-verify',
       name: 'Core Verification Suite Pass Rate',
       unit: '% (Tests Passed)',
-      baseline: 'Manual hand-grading only (0 automated checks)',
+      baseline: 'Manual unverified calculations (0 automated checks)',
       target: '100% pass rate on all core math & ML tests',
       measurementMethod: 'Deterministic execution of runAllVerificationTests() in browser & Vitest',
       actualMeasuredResult: `${verificationPassed}/${verificationTotal} (${((verificationPassed / Math.max(1, verificationTotal)) * 100).toFixed(1)}%)`,
       actualTag: 'Measured',
-      projectedResult: 'Projected: Expand to external faculty/peer problem sets after classroom pilot',
+      projectedResult: 'Target scope: Extend test suite as new solvers are introduced',
       notes: 'Directly computed live on current build.',
     },
     {
@@ -654,7 +641,7 @@ export function buildLiveImpactMetrics(
       measurementMethod: 'Direct comparison on f(x) = x³ at x = 2 via computeHighPrecisionFiniteDifferences1D()',
       actualMeasuredResult: `BigNumber err = ${bigErr.toExponential(2)} (Float64 err = ${floatErr.toExponential(2)})`,
       actualTag: 'Measured',
-      projectedResult: 'Projected: Eliminates cancellation confusion in undergraduate Numerical Analysis labs',
+      projectedResult: 'Prevents subtractive cancellation artifacts in finite-difference labs',
       notes: `Exact f'(2) = 12; origin gradient check ‖∇f(0, 0)‖ = ${originGrad.toFixed(1)}.`,
     },
     {
@@ -666,7 +653,7 @@ export function buildLiveImpactMetrics(
       measurementMethod: 'Live runGradientDescent2D() comparison on f(x, y) = x² + 8y², X₀ = (3.5, 1.5)',
       actualMeasuredResult: `Momentum: ${momValley.totalIterations} iters (${iterReductionPct.toFixed(1)}% vs Batch GD)`,
       actualTag: 'Simulated',
-      projectedResult: 'Projected: Faster interactive convergence exploration across multivariable coursework',
+      projectedResult: 'Demonstrates conditioning sensitivity across multivariable surfaces',
       notes: `Limit sin(x)/x → 1 residual error measured at x → 0: ${limErr.toExponential(1)}.`,
     },
     {
@@ -678,32 +665,32 @@ export function buildLiveImpactMetrics(
       measurementMethod: 'Leak-free 75/25 split via trainLinearRegressionFromScratch(Adam, 250 epochs)',
       actualMeasuredResult: `Val RMSE = ${mlRun.valMetrics.rmse.toFixed(3)}, R² = ${mlRun.valMetrics.r2.toFixed(4)}`,
       actualTag: 'Simulated',
-      projectedResult: 'Projected: Supports student CSV datasets with zero server upload required',
-      notes: 'Uses built-in deterministic dataset; real external field data not yet bundled.',
+      projectedResult: 'Supports user-uploaded CSV datasets locally with zero server upload',
+      notes: 'Uses built-in deterministic dataset for reproducible benchmarking.',
     },
     {
       id: 'ind-repro',
       name: 'Analytical vs Engine Trajectory Discrepancy',
       unit: 'Abs Error |x₂₀ − (0.8)²⁰ · 10|',
-      baseline: 'Unverified visual slider animations',
+      baseline: 'Unverified visual approximations',
       target: '< 10⁻¹² match against closed-form contraction xₙ = (1 − 2α)ⁿ · x₀',
       measurementMethod: 'compareManualVsComputedContraction(10, 0.1, 20) exact vs AST simulation',
       actualMeasuredResult: `${contraction.absError.toExponential(2)} after 20 steps`,
       actualTag: 'Measured',
-      projectedResult: 'Projected: High numerical fidelity for reproducible exported CSV/PDF lab reports',
-      notes: 'Reproducible on every run because gradient updates are deterministic.',
+      projectedResult: 'Maintains high numerical fidelity across exported CSV/PDF lab reports',
+      notes: 'Deterministic gradient updates reproduce exact values across runs.',
     },
     {
       id: 'ind-exec-time',
       name: 'Client-Side Benchmark Execution Latency',
       unit: 'Milliseconds (ms)',
-      baseline: 'Manual iterative table calculation (~minutes by hand)',
+      baseline: 'Manual iterative table calculation',
       target: '< 100 ms interactive recalculation in browser',
       measurementMethod: 'Browser performance.now() timing of live verification + 4-engine probe',
       actualMeasuredResult: `${liveComputationMs.toFixed(2)} ms (${savedExperimentCount} saved local runs)`,
       actualTag: 'Measured',
-      projectedResult: 'Projected: Offline/low-bandwidth classroom accessibility on Android & laptops',
-      notes: 'Zero backend round-trip latency; execution time varies slightly by device CPU.',
+      projectedResult: 'Responsive client-side execution on desktop and mobile browsers',
+      notes: 'Zero backend round-trip latency; execution time depends on device CPU.',
     },
   ];
 
@@ -726,7 +713,6 @@ export interface LibraryAttribution {
   purpose: string;
 }
 
-/** Verified directly against package.json in this repository */
 export const VERIFIED_LIBRARY_ATTRIBUTIONS: LibraryAttribution[] = [
   { package: 'react / react-dom', version: '^19.0.1', license: 'MIT', purpose: 'Declarative interactive workspace UI & state hooks' },
   { package: 'typescript', version: '^7.0.2', license: 'Apache-2.0', purpose: 'Static type safety across math engines and views' },
@@ -737,193 +723,9 @@ export const VERIFIED_LIBRARY_ATTRIBUTIONS: LibraryAttribution[] = [
   { package: 'recharts', version: '^3.11.1', license: 'MIT', purpose: 'Synchronized f(x)/f\'(x) grids & ML predicted-vs-actual / residual scatter charts' },
   { package: 'katex', version: '^0.19.1', license: 'MIT', purpose: 'Publication-quality client-side LaTeX equation rendering' },
   { package: 'jspdf / jspdf-autotable', version: '^4.2.1 / ^5.0.9', license: 'MIT', purpose: 'Client-side multi-page PDF laboratory report generation' },
-  { package: 'lucide-react', version: '^0.546.0', license: 'ISC', purpose: 'Consistent vector icon affordances across dashboards' },
+  { package: 'lucide-react', version: '^0.546.0', license: 'ISC', purpose: 'Consistent vector icon affordances across workspaces' },
   { package: 'vitest', version: '^5.1.2', license: 'MIT', purpose: 'Automated mathematical & ML unit test runner' },
 ];
-
-export interface CdaoRubricCategorySelfAssessment {
-  id: string;
-  category: string;
-  publishedWeightPts: number;
-  selfAssessedStatus: 'Strong Internal Artifact Evidence' | 'Partially Supported — External Evidence Needed';
-  requiredEvidence: string;
-  availableEvidenceInApp: string[];
-  missingExternalEvidence: string[];
-  suggestedNextAction: string;
-  targetWorkspaceId: ActiveWorkspaceId;
-}
-
-export function buildCdaoReadinessAssessment(params: {
-  verificationPassed: number;
-  verificationTotal: number;
-  savedExperimentsCount: number;
-}): {
-  categories: CdaoRubricCategorySelfAssessment[];
-  totalPublishedWeightPts: number;
-  checklistDefaults: { id: string; label: string; autoSatisfied: boolean; requiresExternal: boolean }[];
-} {
-  const allVerified = params.verificationPassed === params.verificationTotal;
-
-  const categories: CdaoRubricCategorySelfAssessment[] = [
-    {
-      id: 'cat-1-problem',
-      category: '1. Problem Exploration & Validation Evidence',
-      publishedWeightPts: 20,
-      selfAssessedStatus: 'Partially Supported — External Evidence Needed',
-      requiredEvidence:
-        'Clear problem statement, documented user pain points, scope/limitations, and real validation evidence from target learners or instructors.',
-      availableEvidenceInApp: [
-        'Structured Problem Statement, Research Motivation, Intended Users & Limitations in Research & Validation Center',
-        'Domain-specific Real Analysis challenges mapped to ε–δ, derivative cancellation, saddle traps, and step-size instability',
-      ],
-      missingExternalEvidence: [
-        'Classroom / peer usability trial logs or instructor feedback notes from BZU MATH 303 students',
-        'Recorded external pre/post quiz comparison results from real student sessions',
-      ],
-      suggestedNextAction:
-        'Run a 10–15 student pilot in BZU Mathematics / CS labs and log real before/after observations.',
-      targetWorkspaceId: 'research',
-    },
-    {
-      id: 'cat-2-clarity',
-      category: '2. Clarity & Importance',
-      publishedWeightPts: 15,
-      selfAssessedStatus: 'Strong Internal Artifact Evidence',
-      requiredEvidence:
-        'Clear explanation of why bridging Real Analysis proofs with numerical optimization and ML matters academically and practically.',
-      availableEvidenceInApp: [
-        'Overview Dashboard + 5-group collapsible navigation + Light/Dark accessible UI',
-        'Practical Application Laboratory executing 4 applied modeling workflows live in-browser',
-        'README.md abstract, motivation, and architecture diagram',
-      ],
-      missingExternalEvidence: [
-        'Timed live spoken narration during CDAO 2027 judging session',
-      ],
-      suggestedNextAction:
-        'Rehearse the 14-step CDAO Presentation Mode flow to keep live delivery crisp within time limits.',
-      targetWorkspaceId: 'practical_apps',
-    },
-    {
-      id: 'cat-3-math',
-      category: '3. Mathematical Model & Reasoning',
-      publishedWeightPts: 20,
-      selfAssessedStatus: 'Strong Internal Artifact Evidence',
-      requiredEvidence:
-        'Explicit KaTeX definitions, variables, assumptions, distinction between formal proofs and numerical approximations, and verified engines.',
-      availableEvidenceInApp: [
-        `${MATH_MODEL_DOCS.length} documented mathematical models linked directly to src/core/* source modules`,
-        `Live Verification Suite currently passing ${params.verificationPassed}/${params.verificationTotal} mathematical checks`,
-        'Step-by-step Proof Lab + 64-digit BigNumber CAS + conservative degenerate Hessian / domain coverage guards',
-      ],
-      missingExternalEvidence: [
-        'Independent faculty mathematical audit sign-off (recommended prior to finals)',
-      ],
-      suggestedNextAction:
-        'Walk judges through Proof Lab (Descent Lemma / Cauchy) alongside live Degenerate Hessian (x⁴+y⁴) audit.',
-      targetWorkspaceId: 'verification',
-    },
-    {
-      id: 'cat-4-functionality',
-      category: '4. Functionality & Usability',
-      publishedWeightPts: 20,
-      selfAssessedStatus: 'Strong Internal Artifact Evidence',
-      requiredEvidence:
-        'Interactive, responsive, bug-free digital artifact working cleanly across desktop and Android viewports with reproducible exports.',
-      availableEvidenceInApp: [
-        '4 integrated dashboards + 20+ live mathematical simulators with zero dead buttons',
-        `Saved experiment persistence in browser storage (${params.savedExperimentsCount} local run(s) stored right now) + JSON backup`,
-        'Multi-page PDF & formula-safe CSV exports plus responsive mobile navigation drawer',
-      ],
-      missingExternalEvidence: [
-        'Live device test verification on physical Android competition tablet/phone before showcase day',
-      ],
-      suggestedNextAction:
-        'Open the deployed Vercel URL on your phone browser to confirm touch targets and Plotly panning.',
-      targetWorkspaceId: 'optimization_hub',
-    },
-    {
-      id: 'cat-5-impact',
-      category: '5. Measurable or Credibly Projected Value',
-      publishedWeightPts: 15,
-      selfAssessedStatus: 'Partially Supported — External Evidence Needed',
-      requiredEvidence:
-        'Concrete quantitative indicators with units, baselines, targets, measurement methods, and honest separation of measured vs projected impact.',
-      availableEvidenceInApp: [
-        'Impact & Performance Dashboard reporting 6 live computed indicators (error, iterations, R², latency)',
-        'Manual analytical formula (1 − 2α)ⁿ · x₀ vs computational engine discrepancy comparator (< 10⁻¹²)',
-      ],
-      missingExternalEvidence: [
-        'Longitudinal learning outcome measurements from external classroom cohorts (currently only projected)',
-      ],
-      suggestedNextAction:
-        'Present Measured internal engine metrics first and explicitly label classroom gains as Projected.',
-      targetWorkspaceId: 'impact',
-    },
-    {
-      id: 'cat-6-pitch',
-      category: '6. Pitch & Communication',
-      publishedWeightPts: 10,
-      selfAssessedStatus: 'Partially Supported — External Evidence Needed',
-      requiredEvidence:
-        'Structured live demonstration, concise documentation, transparent limitations, library attributions, and Q&A readiness.',
-      availableEvidenceInApp: [
-        'Interactive 14-step CDAO Presentation Mode with live inline optimizer controls (not static mock slides)',
-        'Verified dependency attributions (React, Math.js, Plotly, Recharts, KaTeX, jsPDF) & README documentation',
-      ],
-      missingExternalEvidence: [
-        'In-person judge Q&A rehearsal and finalized team/presenter metadata at competition check-in',
-      ],
-      suggestedNextAction:
-        'Use Presentation Mode Steps 7–10 for the live simulation demo and test Q&A fallbacks offline.',
-      targetWorkspaceId: 'presentation',
-    },
-  ];
-
-  const checklistDefaults = [
-    {
-      id: 'chk-tests',
-      label: `Automated Verification Suite passes (${params.verificationPassed}/${params.verificationTotal})`,
-      autoSatisfied: allVerified,
-      requiresExternal: false,
-    },
-    {
-      id: 'chk-experiments',
-      label: 'At least 1 reproducible optimization/ML experiment saved locally for live demo',
-      autoSatisfied: params.savedExperimentsCount > 0,
-      requiresExternal: false,
-    },
-    {
-      id: 'chk-models',
-      label: 'Mathematical Model Documentation & Research Benchmarks ready',
-      autoSatisfied: true,
-      requiresExternal: false,
-    },
-    {
-      id: 'chk-impact',
-      label: 'Impact Indicators separate Measured/Simulated metrics from Projected goals',
-      autoSatisfied: true,
-      requiresExternal: false,
-    },
-    {
-      id: 'chk-pilot',
-      label: 'External user / student pilot feedback collected outside development environment',
-      autoSatisfied: false,
-      requiresExternal: true,
-    },
-    {
-      id: 'chk-vercel',
-      label: 'Deployed & smoke-tested on Vercel URL and physical Android device',
-      autoSatisfied: false,
-      requiresExternal: true,
-    },
-  ];
-
-  return {
-    categories,
-    totalPublishedWeightPts: 100,
-    checklistDefaults,
-  };
-}
 
 export type NotationDomain =
   | 'Real Analysis & Limits'
@@ -968,7 +770,7 @@ export const NOTEBOOK_NOTATION_GLOSSARY: NotebookNotationEntry[] = [
     latex: '\\forall \\varepsilon > 0,\\ \\exists N(\\varepsilon) \\in \\mathbb{N}:\\ m > n \\ge N \\implies |x_m - x_n| < \\varepsilon',
     meaning: 'Sequence iterates, explicit convergence index cutoff, Cauchy tail bound, supremum & infimum',
     notebookExample: 'xₙ = (0.8)ⁿ · 10 with ε = 0.05 yields N(ε) = ⌈ln(0.005)/ln(0.8)⌉ = 24',
-    whereUsed: 'Sequence Convergence Lab, Proof Lab & Impact Reproducibility',
+    whereUsed: 'Sequence Convergence Lab, Proof Lab & Reproducibility Audit',
   },
   {
     id: 'mvt-rolle',
@@ -1070,4 +872,3 @@ export const NOTEBOOK_NOTATION_GLOSSARY: NotebookNotationEntry[] = [
     whereUsed: 'Neural Net Backprop Demo & Logistic Classifier',
   },
 ];
-

@@ -173,12 +173,12 @@ function ResidualScatterTooltip({ active, payload }: ResidualTooltipProps) {
   const isTrain = pt.split === 'Train';
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs dark:border-slate-700 dark:bg-[#0B0F17]/95">
+    <div className="rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs dark:border-slate-700 dark:bg-[#11161F]/95">
       <div className="flex items-center justify-between gap-3 font-mono font-semibold">
         <span
           className={
             isTrain
-              ? 'text-sky-700 dark:text-sky-400'
+              ? 'text-blue-700 dark:text-blue-400'
               : 'text-amber-700 dark:text-amber-400'
           }
         >
@@ -194,7 +194,7 @@ function ResidualScatterTooltip({ active, payload }: ResidualTooltipProps) {
         <div
           className={
             pt.residual >= 0
-              ? 'text-emerald-700 dark:text-emerald-400'
+              ? 'text-teal-700 dark:text-teal-400'
               : 'text-rose-700 dark:text-rose-400'
           }
         >
@@ -230,9 +230,9 @@ export function ResidualRechartsCard({
     [result]
   );
 
-  const trainColor = isDark ? '#38BDF8' : '#0284C7';
+  const trainColor = isDark ? '#60A5FA' : '#1D4ED8';
   const valColor = isDark ? '#F59E0B' : '#D97706';
-  const refZeroColor = isDark ? '#10B981' : '#059669';
+  const refZeroColor = isDark ? '#2DD4BF' : '#0D9488';
   const rmseBandColor = isDark ? '#A78BFA' : '#7C3AED';
   const gridStroke = isDark ? '#1E293B' : '#E2E8F0';
   const axisStroke = isDark ? '#475569' : '#94A3B8';
@@ -255,12 +255,12 @@ export function ResidualRechartsCard({
   return (
     <section
       aria-label="Recharts Residual Visualization"
-      className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]"
+      className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
-            Recharts Diagnostic Plot · {modelLabel} ({optimizerLabel})
+          <div className="font-mono text-[11px] font-medium text-blue-700 dark:text-blue-400">
+            Diagnostic Plot · {modelLabel} ({optimizerLabel})
           </div>
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             {mode === 'residuals'
@@ -280,8 +280,8 @@ export function ResidualRechartsCard({
             onClick={() => setMode('residuals')}
             className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               mode === 'residuals'
-                ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             Residuals (y − ŷ)
@@ -291,8 +291,8 @@ export function ResidualRechartsCard({
             onClick={() => setMode('predicted_vs_actual')}
             className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               mode === 'predicted_vs_actual'
-                ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             Predicted vs Actual
@@ -302,8 +302,8 @@ export function ResidualRechartsCard({
             onClick={() => setShowTrain((v) => !v)}
             className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               showTrain
-                ? 'border-sky-500/60 bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
-                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
             }`}
           >
             Train ({chartData.residualTrain.length})
@@ -314,7 +314,7 @@ export function ResidualRechartsCard({
             className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               showVal
                 ? 'border-amber-500/60 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
             }`}
           >
             Val ({chartData.residualVal.length})
@@ -326,7 +326,7 @@ export function ResidualRechartsCard({
               className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                 showRmseBand
                   ? 'border-violet-500/60 bg-violet-50 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300'
-                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
               }`}
             >
               ±RMSE Band
@@ -340,7 +340,7 @@ export function ResidualRechartsCard({
           Model predictions diverged to non-finite values; lower the learning rate α or adjust regularization λ to inspect finite residuals.
         </div>
       ) : (
-        <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-2 sm:h-[340px] dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-2 sm:h-[340px] dark:border-slate-800 dark:bg-[#11161F]">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 14, right: 18, left: 6, bottom: 20 }}>
               <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
@@ -484,15 +484,15 @@ export function ResidualRechartsCard({
 
       {/* Residual Error Summary Strip */}
       <div className="grid grid-cols-2 gap-2 text-xs lg:grid-cols-4">
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">Mean Train Res: </span>
-          <span className="font-semibold text-sky-700 dark:text-sky-300">
+          <span className="font-semibold text-blue-700 dark:text-blue-300">
             {chartData.trainMeanResidual !== null
               ? `${chartData.trainMeanResidual >= 0 ? '+' : ''}${chartData.trainMeanResidual.toFixed(4)}`
               : '—'}
           </span>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">Mean Val Res: </span>
           <span className="font-semibold text-amber-700 dark:text-amber-300">
             {chartData.valMeanResidual !== null
@@ -500,7 +500,7 @@ export function ResidualRechartsCard({
               : '—'}
           </span>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">Max |y − ŷ|: </span>
           <span className="font-semibold text-slate-900 dark:text-slate-100">
             {chartData.maxAbsResidual !== null
@@ -508,9 +508,9 @@ export function ResidualRechartsCard({
               : '—'}
           </span>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">Val RMSE / R²: </span>
-          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="font-semibold text-teal-700 dark:text-teal-300">
             {valRmse !== null ? valRmse.toFixed(3) : 'NaN'} /{' '}
             {Number.isFinite(result.valMetrics.r2)
               ? result.valMetrics.r2.toFixed(3)

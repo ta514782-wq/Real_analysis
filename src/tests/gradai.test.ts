@@ -63,12 +63,11 @@ import {
   NOTEBOOK_NOTATION_GLOSSARY,
   PRACTICAL_APP_SPECS,
   VERIFIED_LIBRARY_ATTRIBUTIONS,
-  buildCdaoReadinessAssessment,
   buildLiveImpactMetrics,
   compareManualVsComputedContraction,
   executePracticalApplication,
   runResearchBenchmarkSuite,
-} from '../core/cdaoResearchEngine';
+} from '../core/researchEngine';
 import { runAllVerificationTests } from '../tests/test_optimizers';
 
 describe('GradAI Verification Suite (Core 28 Tests)', () => {
@@ -622,13 +621,13 @@ describe('Workspace Navigation Catalog & Settings Persistence', () => {
       'Mathematical Analysis',
       'Optimization',
       'Machine Learning',
+      'Research & Applications',
       'Workspace',
-      'CDAO 2027',
     ]);
-    expect(WORKSPACE_CATALOG.length).toBe(28);
+    expect(WORKSPACE_CATALOG.length).toBe(26);
     expect(getWorkspaceMeta('cas_lab').id).toBe('cas_lab');
     expect(getWorkspaceMeta('research').id).toBe('research');
-    expect(getWorkspaceMeta('readiness').id).toBe('readiness');
+    expect(getWorkspaceMeta('impact').id).toBe('impact');
 
     const ids = WORKSPACE_CATALOG.map((w) => w.id);
     expect(new Set(ids).size).toBe(WORKSPACE_CATALOG.length);
@@ -645,7 +644,7 @@ describe('Workspace Navigation Catalog & Settings Persistence', () => {
       'Overview',
       'Mathematical Analysis',
       'Optimization Analytics',
-      'Machine Learning',
+      'ML Studio',
       'Experiment Workspace',
     ]);
 
@@ -928,7 +927,7 @@ describe('Classification, K-Fold CV, Configurable MLP & Portable Backup', () => 
   });
 });
 
-describe('CDAO 2027 Research Benchmarks, Practical Applications, Impact & Readiness', () => {
+describe('Research Benchmarks, Practical Applications, Performance & Notation Glossary', () => {
   it('documents mathematical models linked to valid workspace IDs and verified library attributions', () => {
     expect(MATH_MODEL_DOCS.length).toBeGreaterThanOrEqual(7);
     for (const model of MATH_MODEL_DOCS) {
@@ -962,7 +961,7 @@ describe('CDAO 2027 Research Benchmarks, Practical Applications, Impact & Readin
     expect(stable.summaryMetrics[1].value).toContain('Divergent');
   });
 
-  it('computes live impact indicators and exact manual-vs-engine contraction reproducibility', () => {
+  it('computes live benchmark indicators and exact manual-vs-engine contraction reproducibility', () => {
     const contraction = compareManualVsComputedContraction(10, 0.1, 20);
     expect(contraction.absError).toBeLessThan(1e-12);
     expect(contraction.analyticalXn).toBeCloseTo(10 * Math.pow(0.8, 20), 12);
@@ -970,19 +969,7 @@ describe('CDAO 2027 Research Benchmarks, Practical Applications, Impact & Readin
     const impact = buildLiveImpactMetrics(28, 28, 3);
     expect(impact.indicators.length).toBe(6);
     expect(impact.indicators[0].actualMeasuredResult).toContain('28/28');
-    expect(impact.indicators.every((i) => i.projectedResult.includes('Projected'))).toBe(true);
-  });
-
-  it('builds 100-pt CDAO readiness self-assessment flagging external evidence honestly', () => {
-    const audit = buildCdaoReadinessAssessment({
-      verificationPassed: 28,
-      verificationTotal: 28,
-      savedExperimentsCount: 2,
-    });
-    expect(audit.categories.length).toBe(6);
-    const weightSum = audit.categories.reduce((acc, c) => acc + c.publishedWeightPts, 0);
-    expect(weightSum).toBe(100);
-    expect(audit.categories.every((c) => c.missingExternalEvidence.length > 0)).toBe(true);
+    expect(impact.indicators.every((i) => i.projectedResult.length > 0)).toBe(true);
   });
 
   it('normalizes notebook Unicode mathematical expressions and exposes complete notation glossary', () => {

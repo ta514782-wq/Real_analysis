@@ -316,7 +316,7 @@ export function GradientDescentSimulatorView({
             type: 'scatter',
             mode: 'lines',
             name: 'f(x)',
-            line: { color: '#38BDF8', width: 2.2 },
+            line: { color: '#2563EB', width: 2.2 },
           },
           {
             x: visibleHist.map((h) => h.x),
@@ -324,8 +324,8 @@ export function GradientDescentSimulatorView({
             type: 'scatter',
             mode: 'lines+markers',
             name: `Trajectory (0..${activeStep})`,
-            line: { color: '#F59E0B', width: 1.5, dash: 'dot' },
-            marker: { size: 6, color: '#F59E0B' },
+            line: { color: '#D97706', width: 1.5, dash: 'dot' },
+            marker: { size: 6, color: '#D97706' },
           },
           ...(currentPt
             ? [
@@ -337,8 +337,8 @@ export function GradientDescentSimulatorView({
                   name: `Current x_${activeStep}`,
                   marker: {
                     size: 11,
-                    color: '#10B981',
-                    line: { color: '#07090E', width: 2 },
+                    color: '#0D9488',
+                    line: { color: '#0D1117', width: 2 },
                   },
                 },
               ]
@@ -347,7 +347,6 @@ export function GradientDescentSimulatorView({
         layout: {
           title: {
             text: `Optimization Trajectory (Step ${activeStep} of ${maxStep})`,
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'x' } },
           yaxis: { title: { text: 'f(x)' } },
@@ -399,8 +398,8 @@ export function GradientDescentSimulatorView({
             type: 'scatter',
             mode: 'lines+markers',
             name: `Path (0..${activeStep})`,
-            line: { color: '#06B6D4', width: 2.2 },
-            marker: { size: 6, color: '#F59E0B' },
+            line: { color: '#2563EB', width: 2.2 },
+            marker: { size: 6, color: '#D97706' },
           },
           ...(currentPt
             ? [
@@ -412,8 +411,8 @@ export function GradientDescentSimulatorView({
                   name: `Current X_${activeStep}`,
                   marker: {
                     size: 11,
-                    color: '#10B981',
-                    line: { color: '#07090E', width: 2 },
+                    color: '#0D9488',
+                    line: { color: '#0D1117', width: 2 },
                   },
                 },
               ]
@@ -422,7 +421,6 @@ export function GradientDescentSimulatorView({
         layout: {
           title: {
             text: `2D Contour Trajectory (${simulation.res2D.algorithm.toUpperCase()} · Step ${activeStep}/${maxStep})`,
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'x' } },
           yaxis: { title: { text: 'y' } },
@@ -458,7 +456,7 @@ export function GradientDescentSimulatorView({
           type: 'scatter',
           mode: 'lines+markers',
           name: 'Objective f(Xₙ)',
-          line: { color: '#06B6D4', width: 2 },
+          line: { color: '#2563EB', width: 2 },
           marker: { size: 4 },
         },
         {
@@ -468,13 +466,12 @@ export function GradientDescentSimulatorView({
           mode: 'lines',
           name: '‖∇f(Xₙ)‖',
           yaxis: 'y2',
-          line: { color: '#F59E0B', width: 1.8, dash: 'dot' },
+          line: { color: '#D97706', width: 1.8, dash: 'dot' },
         },
       ],
       layout: {
         title: {
           text: 'Convergence Curves: Objective Value & Gradient Norm',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Iteration n' } },
         yaxis: { title: { text: 'f(Xₙ)' } },
@@ -484,7 +481,7 @@ export function GradientDescentSimulatorView({
           side: 'right',
           type: 'log',
           gridcolor: 'rgba(0,0,0,0)',
-          tickfont: { family: 'JetBrains Mono, monospace', size: 10, color: '#F59E0B' },
+          tickfont: { family: 'JetBrains Mono, monospace', size: 10, color: '#D97706' },
         },
       },
     };
@@ -493,11 +490,11 @@ export function GradientDescentSimulatorView({
   const activeResult = simulation.res1D ?? simulation.res2D;
   const statusTone =
     activeResult?.status === 'converged_grad' || activeResult?.status === 'converged_step'
-      ? 'emerald'
+      ? 'teal'
       : activeResult?.status === 'diverged' || activeResult?.status === 'numerical_error'
       ? 'rose'
       : 'amber';
-  const statusGlyph = statusTone === 'emerald' ? '●' : statusTone === 'rose' ? '✖' : '▲';
+  const statusGlyph = statusTone === 'teal' ? '●' : statusTone === 'rose' ? '✖' : '▲';
 
   const current1D = simulation.res1D?.history[activeStep];
   const next1D = simulation.res1D?.history[activeStep + 1];
@@ -508,16 +505,16 @@ export function GradientDescentSimulatorView({
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Configuration Column */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Module 2 · Gradient Descent Simulator
+            Gradient Descent Simulator
           </h2>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             Execute genuine Gradient Descent from scratch and inspect each step of the iterate sequence.
           </p>
 
           <div
-            className={`eval-surface-transition mt-3 rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17] ${
+            className={`eval-surface-transition mt-3 rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#11161F] ${
               exprCompleted || evalCompleted ? 'eval-surface-active' : ''
             }`}
           >
@@ -551,7 +548,7 @@ export function GradientDescentSimulatorView({
                     setMaxIterInput(String(p.maxIter));
                     setStepIndex(Infinity);
                   }}
-                  className="min-h-[36px] truncate rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left font-mono text-xs text-slate-700 transition-colors hover:border-cyan-500/50 hover:text-cyan-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:text-cyan-200"
+                  className="min-h-[36px] truncate rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left font-mono text-xs text-slate-700 transition-colors hover:border-blue-500/50 hover:text-blue-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:text-blue-300"
                 >
                   {p.label}
                 </button>
@@ -573,7 +570,7 @@ export function GradientDescentSimulatorView({
                   setExprInput(e.target.value);
                   setStepIndex(Infinity);
                 }}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -588,7 +585,7 @@ export function GradientDescentSimulatorView({
                   step="any"
                   value={x0Input}
                   onChange={(e) => setX0Input(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -603,7 +600,7 @@ export function GradientDescentSimulatorView({
                     step="any"
                     value={y0Input}
                     onChange={(e) => setY0Input(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                   />
                 </div>
               )}
@@ -618,7 +615,7 @@ export function GradientDescentSimulatorView({
                   step="0.01"
                   value={alphaInput}
                   onChange={(e) => setAlphaInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -632,7 +629,7 @@ export function GradientDescentSimulatorView({
                   step="10"
                   value={maxIterInput}
                   onChange={(e) => setMaxIterInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -645,7 +642,7 @@ export function GradientDescentSimulatorView({
                   type="text"
                   value={tolInput}
                   onChange={(e) => setTolInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -657,7 +654,7 @@ export function GradientDescentSimulatorView({
                   id="m2-stop"
                   value={stoppingCriterion}
                   onChange={(e) => setStoppingCriterion(e.target.value as StoppingCriterion)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   <option value="both">Gradient or Step</option>
                   <option value="gradient">Gradient Norm ≤ ε</option>
@@ -672,13 +669,13 @@ export function GradientDescentSimulatorView({
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   1D Differentiation Mode
                 </label>
-                <div className="mt-1 flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="mt-1 flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#11161F]">
                   <button
                     type="button"
                     onClick={() => setDescentMode('classical')}
                     className={`min-h-[34px] flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                       descentMode === 'classical'
-                        ? 'bg-cyan-500/15 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300'
+                        ? 'bg-blue-600/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                   >
@@ -689,7 +686,7 @@ export function GradientDescentSimulatorView({
                     onClick={() => setDescentMode('subgradient')}
                     className={`min-h-[34px] flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                       descentMode === 'subgradient'
-                        ? 'bg-cyan-500/15 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300'
+                        ? 'bg-blue-600/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                   >
@@ -713,7 +710,7 @@ export function GradientDescentSimulatorView({
                   id="m2-algo"
                   value={algorithm}
                   onChange={(e) => setAlgorithm(e.target.value as OptimizerAlgorithm)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   <option value="gd">Batch Gradient Descent</option>
                   <option value="momentum">Momentum</option>
@@ -734,7 +731,7 @@ export function GradientDescentSimulatorView({
                     setStepIndex(0);
                     setIsPlaying(true);
                   }}
-                  className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-md bg-cyan-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 whitespace-nowrap"
+                  className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500 whitespace-nowrap"
                 >
                   <Play className="h-3.5 w-3.5" />
                   Start Animation
@@ -746,7 +743,7 @@ export function GradientDescentSimulatorView({
                     setRunNonce((n) => n + 1);
                     setStepIndex(Infinity);
                   }}
-                  className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap"
+                  className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
                   Rerun All
@@ -765,7 +762,7 @@ export function GradientDescentSimulatorView({
                     setAlgorithm(defaultSettings?.defaultAlgorithm ?? 'gd');
                     setStepIndex(Infinity);
                   }}
-                  className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600 whitespace-nowrap"
+                  className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600 whitespace-nowrap"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset
@@ -829,11 +826,11 @@ export function GradientDescentSimulatorView({
                       setSavedToast(true);
                       window.setTimeout(() => setSavedToast(false), 1600);
                     }}
-                    className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-cyan-500/50 bg-cyan-50 px-3 py-2 text-xs font-medium text-cyan-800 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:bg-cyan-500/20 whitespace-nowrap"
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-blue-600/50 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 whitespace-nowrap"
                   >
                     {savedToast ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
                         Saved Run
                       </>
                     ) : (
@@ -847,10 +844,10 @@ export function GradientDescentSimulatorView({
               </div>
 
               {maxStep > 0 && (
-                <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-600 dark:text-slate-400">Step Playback</span>
-                    <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">
+                    <span className="font-mono text-blue-700 dark:text-blue-300 tabular-nums">
                       n = {activeStep} / {maxStep}
                     </span>
                   </div>
@@ -863,7 +860,7 @@ export function GradientDescentSimulatorView({
                       setIsPlaying(false);
                       setStepIndex(Number(e.target.value));
                     }}
-                    className="mt-2 w-full accent-cyan-500"
+                    className="mt-2 w-full accent-blue-600"
                   />
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <button
@@ -883,7 +880,7 @@ export function GradientDescentSimulatorView({
                         if (activeStep >= maxStep) setStepIndex(0);
                         setIsPlaying((p) => !p);
                       }}
-                      className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 px-3 py-1 text-xs text-cyan-700 hover:bg-slate-100 dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800"
+                      className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 px-3 py-1 text-xs text-blue-700 hover:bg-slate-100 dark:border-slate-700 dark:text-blue-300 dark:hover:bg-slate-800"
                     >
                       {isPlaying ? (
                         <>
@@ -916,7 +913,7 @@ export function GradientDescentSimulatorView({
         {/* Step-by-Step Numerical Explanation */}
         {activeResult && (current1D || current2D) && (
           <div
-            className={`eval-surface-transition rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D] ${
+            className={`eval-surface-transition rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26] ${
               evalCompleted ? 'eval-surface-active' : ''
             }`}
           >
@@ -926,7 +923,7 @@ export function GradientDescentSimulatorView({
             {current1D && (
               <div className="mt-3 space-y-2 text-xs text-slate-700 dark:text-slate-300">
                 <div
-                  className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17] ${
+                  className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F] ${
                     stepCompleted ? 'eval-readout-active' : ''
                   }`}
                 >
@@ -941,12 +938,12 @@ export function GradientDescentSimulatorView({
                 </div>
                 {next1D && Number.isFinite(current1D.grad) ? (
                   <div
-                    className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17] ${
+                    className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F] ${
                       stepCompleted ? 'eval-readout-active' : ''
                     }`}
                   >
                     <div className="text-slate-600 dark:text-slate-400">Next Update Calculation:</div>
-                    <div className="mt-1 font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">
+                    <div className="mt-1 font-mono text-blue-700 dark:text-blue-300 tabular-nums">
                       xₙ₊₁ (n = {next1D.iteration}) = {current1D.x.toFixed(4)} − ({activeResult.alpha}) · (
                       {current1D.grad.toFixed(4)}) = {next1D.x.toFixed(6)}
                     </div>
@@ -959,7 +956,7 @@ export function GradientDescentSimulatorView({
             {current2D && (
               <div className="mt-3 space-y-2 text-xs text-slate-700 dark:text-slate-300">
                 <div
-                  className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17] ${
+                  className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F] ${
                     stepCompleted ? 'eval-readout-active' : ''
                   }`}
                 >
@@ -974,7 +971,7 @@ export function GradientDescentSimulatorView({
                 </div>
                 {next2D ? (
                   <div
-                    className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono text-cyan-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-cyan-300 tabular-nums ${
+                    className={`eval-surface-transition rounded border border-slate-200 bg-slate-50 p-3 font-mono text-blue-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-blue-300 tabular-nums ${
                       stepCompleted ? 'eval-readout-active' : ''
                     }`}
                   >
@@ -1005,7 +1002,7 @@ export function GradientDescentSimulatorView({
               <MetricCard
                 label="Convergence Status"
                 value={`${statusGlyph} ${
-                  statusTone === 'emerald'
+                  statusTone === 'teal'
                     ? 'Converged'
                     : statusTone === 'rose'
                     ? 'Diverged'
@@ -1020,7 +1017,7 @@ export function GradientDescentSimulatorView({
                 value={String(activeResult.totalIterations)}
                 unit={`/ ${activeResult.maxIterations}`}
                 detail={`α = ${activeResult.alpha}`}
-                tone="cyan"
+                tone="blue"
                 className={`eval-surface-transition ${evalCompleted ? 'eval-surface-active' : ''}`}
               />
               <MetricCard
@@ -1075,7 +1072,7 @@ export function GradientDescentSimulatorView({
             </div>
 
             {/* Iteration-History Table */}
-            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Iteration History (Click a row to inspect step)
@@ -1087,7 +1084,7 @@ export function GradientDescentSimulatorView({
               </div>
               <div className="max-h-72 overflow-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="sticky top-0 bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                  <thead className="sticky top-0 bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">n</th>
                       <th className="px-4 py-2.5 font-medium">xₙ</th>
@@ -1110,7 +1107,7 @@ export function GradientDescentSimulatorView({
                           }}
                           className={`cursor-pointer transition-colors ${
                             row.iteration === activeStep
-                              ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-200'
+                              ? 'bg-blue-50 text-blue-800 dark:bg-blue-500/15 dark:text-blue-200'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
                           }`}
                         >
@@ -1137,7 +1134,7 @@ export function GradientDescentSimulatorView({
                           }}
                           className={`cursor-pointer transition-colors ${
                             row.iteration === activeStep
-                              ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-200'
+                              ? 'bg-blue-50 text-blue-800 dark:bg-blue-500/15 dark:text-blue-200'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
                           }`}
                         >

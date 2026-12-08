@@ -586,7 +586,7 @@ export function ExperimentManagerView({
       layout: {
         title: {
           text: 'Selected Experiments Trajectory Overlay (Log Magnitude)',
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'Step / Epoch' } },
         yaxis: { title: { text: 'Objective / Value' }, type: 'log' },
@@ -596,18 +596,15 @@ export function ExperimentManagerView({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      {/* Header */}
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-cyan-700 dark:text-cyan-400">
-              DASHBOARD 04 · REPRODUCIBLE RESEARCH LOGS
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              EXPERIMENT WORKSPACE
+            <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+              Experiment Workspace
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Save, manage, compare and document mathematical and machine learning experiments.
+              Save, manage, compare, and export mathematical and machine learning experiments.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -624,7 +621,7 @@ export function ExperimentManagerView({
             <button
               type="button"
               onClick={() => backupFileInputRef.current?.click()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
             >
               <Upload className="h-3.5 w-3.5" />
               Import Backup (.json)
@@ -633,7 +630,7 @@ export function ExperimentManagerView({
               type="button"
               onClick={exportWorkspaceBackup}
               disabled={experiments.length === 0}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
             >
               <Download className="h-3.5 w-3.5" />
               Export Backup (.gradai.json)
@@ -642,7 +639,7 @@ export function ExperimentManagerView({
               type="button"
               onClick={exportCsv}
               disabled={experiments.length === 0}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
             >
               <Download className="h-3.5 w-3.5" />
               Export All CSV
@@ -651,7 +648,7 @@ export function ExperimentManagerView({
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Full Report Builder
@@ -661,9 +658,9 @@ export function ExperimentManagerView({
         </div>
         {backupNotice && (
           <div
-            className={`mt-3 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+            className={`mt-3 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
               backupNotice.kind === 'ok'
-                ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/25 dark:text-emerald-200'
+                ? 'border-teal-500/40 bg-teal-50 text-teal-900 dark:bg-teal-950/25 dark:text-teal-200'
                 : 'border-rose-500/40 bg-rose-50 text-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
             }`}
           >
@@ -679,13 +676,13 @@ export function ExperimentManagerView({
         )}
       </section>
 
-      {/* Experiment Overview (4 Real KPI Cards) */}
+      {/* Experiment Overview Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           label="Total Saved Experiments"
           value={String(experiments.length)}
           detail="Dual-tier localStorage + IndexedDB"
-          tone="cyan"
+          tone="blue"
         />
         <MetricCard
           label="Recent Experiment"
@@ -712,7 +709,7 @@ export function ExperimentManagerView({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Create New Experiment */}
         <div className="space-y-5 xl:col-span-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               Create New Experiment
             </h3>
@@ -729,7 +726,7 @@ export function ExperimentManagerView({
                   id="em-cat"
                   value={categoryInput}
                   onChange={(e) => setCategoryInput(e.target.value as ExperimentCategory)}
-                  className="mt-1 min-h-[42px] w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 min-h-[42px] w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   {CATEGORY_OPTIONS.map((c) => (
                     <option key={c} value={c}>
@@ -748,7 +745,7 @@ export function ExperimentManagerView({
                   type="text"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -763,7 +760,7 @@ export function ExperimentManagerView({
                       type="text"
                       value={exprInput}
                       onChange={(e) => setExprInput(e.target.value)}
-                      className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                      className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                     />
                   </div>
 
@@ -779,7 +776,7 @@ export function ExperimentManagerView({
                           step="any"
                           value={x0Input}
                           onChange={(e) => setX0Input(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -792,7 +789,7 @@ export function ExperimentManagerView({
                           step="any"
                           value={y0Input}
                           onChange={(e) => setY0Input(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -805,7 +802,7 @@ export function ExperimentManagerView({
                           step="0.01"
                           value={alphaInput}
                           onChange={(e) => setAlphaInput(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -816,7 +813,7 @@ export function ExperimentManagerView({
                           id="em-algo"
                           value={algorithm}
                           onChange={(e) => setAlgorithm(e.target.value as OptimizerAlgorithm)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         >
                           <option value="gd">Batch GD</option>
                           <option value="momentum">Momentum</option>
@@ -833,7 +830,7 @@ export function ExperimentManagerView({
                           type="number"
                           value={maxIterInput}
                           onChange={(e) => setMaxIterInput(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -845,7 +842,7 @@ export function ExperimentManagerView({
                           type="text"
                           value={tolInput}
                           onChange={(e) => setTolInput(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                     </div>
@@ -862,7 +859,7 @@ export function ExperimentManagerView({
                           max={20}
                           value={domainBoundInput}
                           onChange={(e) => setDomainBoundInput(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -875,7 +872,7 @@ export function ExperimentManagerView({
                           step="any"
                           value={x0Input}
                           onChange={(e) => setX0Input(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -888,7 +885,7 @@ export function ExperimentManagerView({
                           step="any"
                           value={y0Input}
                           onChange={(e) => setY0Input(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                          className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                         />
                       </div>
                     </div>
@@ -904,7 +901,7 @@ export function ExperimentManagerView({
                       id="em-ds"
                       value={mlDatasetIdx}
                       onChange={(e) => setMlDatasetIdx(Number(e.target.value))}
-                      className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                      className="mt-1 min-h-[40px] w-full rounded border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                     >
                       {builtinDatasets.map((ds, i) => (
                         <option key={ds.name} value={i}>
@@ -922,7 +919,7 @@ export function ExperimentManagerView({
                         id="em-mlopt"
                         value={mlOptimizer}
                         onChange={(e) => setMlOptimizer(e.target.value as MLOptimizerType)}
-                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                       >
                         <option value="batch_gd">Batch GD</option>
                         <option value="sgd">SGD</option>
@@ -942,7 +939,7 @@ export function ExperimentManagerView({
                         step="0.01"
                         value={mlLrInput}
                         onChange={(e) => setMlLrInput(e.target.value)}
-                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                       />
                     </div>
                     <div>
@@ -954,7 +951,7 @@ export function ExperimentManagerView({
                         type="number"
                         value={mlEpochsInput}
                         onChange={(e) => setMlEpochsInput(e.target.value)}
-                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                       />
                     </div>
                     <div>
@@ -969,7 +966,7 @@ export function ExperimentManagerView({
                         max={0.9}
                         value={mlSplitInput}
                         onChange={(e) => setMlSplitInput(e.target.value)}
-                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                        className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                       />
                     </div>
                   </div>
@@ -985,7 +982,7 @@ export function ExperimentManagerView({
                   type="number"
                   value={seedInput}
                   onChange={(e) => setSeedInput(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -999,7 +996,7 @@ export function ExperimentManagerView({
                   value={descriptionInput}
                   onChange={(e) => setDescriptionInput(e.target.value)}
                   placeholder="Optional hypotheses, assumptions, or observations..."
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -1012,7 +1009,7 @@ export function ExperimentManagerView({
               <button
                 type="button"
                 onClick={handleRunAndSave}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-cyan-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <Plus className="h-4 w-4" />
                 Run &amp; Save Experiment
@@ -1038,10 +1035,10 @@ export function ExperimentManagerView({
 
           {/* Inspected Experiment Details Card */}
           {inspectedExperiment && (
-            <div className="rounded-xl border border-cyan-500/40 bg-white p-5 space-y-3 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-blue-500/40 bg-white p-5 space-y-3 dark:bg-[#151B26]">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="font-mono text-[11px] text-cyan-700 dark:text-cyan-400">
+                  <div className="font-mono text-[11px] text-blue-700 dark:text-blue-400">
                     Experiment Details · {inspectedExperiment.category ?? 'Optimization'}
                   </div>
                   <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -1062,7 +1059,7 @@ export function ExperimentManagerView({
                   {inspectedExperiment.description}
                 </p>
               )}
-              <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs sm:grid-cols-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="grid grid-cols-1 gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs sm:grid-cols-3 dark:border-slate-800 dark:bg-[#11161F]">
                 <div>
                   <span className="text-slate-500">Target / Expr: </span>
                   <span className="text-slate-900 dark:text-slate-100">{inspectedExperiment.expression}</span>
@@ -1075,7 +1072,7 @@ export function ExperimentManagerView({
                 </div>
                 <div>
                   <span className="text-slate-500">Result: </span>
-                  <span className="text-emerald-700 dark:text-emerald-400">
+                  <span className="text-teal-700 dark:text-teal-400">
                     {inspectedExperiment.metricsSummary ?? inspectedExperiment.status}
                   </span>
                 </div>
@@ -1084,7 +1081,7 @@ export function ExperimentManagerView({
                 <button
                   type="button"
                   onClick={() => handleGeneratePdfForExperiment(inspectedExperiment)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   Download PDF Report
@@ -1094,7 +1091,7 @@ export function ExperimentManagerView({
           )}
 
           {/* Experiment Library (Searchable & Filterable) */}
-          <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
             <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
               <div>
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1108,7 +1105,7 @@ export function ExperimentManagerView({
                     type="button"
                     onClick={() => setConfirmClearAll(true)}
                     disabled={experiments.length === 0}
-                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs text-rose-700 hover:border-rose-500/50 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-rose-300"
+                    className="min-h-[36px] rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs text-rose-700 hover:border-rose-500/50 disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-rose-300"
                   >
                     Clear All
                   </button>
@@ -1138,7 +1135,7 @@ export function ExperimentManagerView({
             </div>
 
             {/* Search & Category Filters */}
-            <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#11161F]">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
@@ -1146,7 +1143,7 @@ export function ExperimentManagerView({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name, function, dataset, method, or notes..."
-                  className="min-h-[38px] w-full rounded border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="min-h-[38px] w-full rounded border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1158,8 +1155,8 @@ export function ExperimentManagerView({
                     onClick={() => setCategoryFilter(cat)}
                     className={`min-h-[34px] rounded border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       categoryFilter === cat
-                        ? 'border-cyan-500 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                        : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-400'
+                        ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                        : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-400'
                     }`}
                   >
                     {cat}
@@ -1177,7 +1174,7 @@ export function ExperimentManagerView({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2.5 font-medium">Compare</th>
                       <th className="px-3 py-2.5 font-medium">Name &amp; Category</th>
@@ -1196,13 +1193,13 @@ export function ExperimentManagerView({
                             checked={exp.selectedForPlot}
                             onChange={() => togglePlotSelection(exp.id)}
                             aria-label={`Include ${exp.name} in comparison`}
-                            className="accent-cyan-500"
+                            className="accent-blue-600"
                           />
                         </td>
                         <td className="px-3 py-2.5 font-sans">
                           <div className="font-semibold text-slate-900 dark:text-slate-100">{exp.name}</div>
                           <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-slate-500">
-                            <span className="text-cyan-700 dark:text-cyan-400">
+                            <span className="text-blue-700 dark:text-blue-400">
                               {exp.category ?? 'Optimization'}
                             </span>
                             <span>·</span>
@@ -1227,7 +1224,7 @@ export function ExperimentManagerView({
                               type="button"
                               onClick={() => setInspectedExperimentId(exp.id)}
                               title="View experiment details"
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 py-1 font-sans text-[11px] text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 py-1 font-sans text-[11px] text-slate-700 hover:border-blue-500/50 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300"
                             >
                               <Eye className="h-3 w-3" />
                               Details
@@ -1236,7 +1233,7 @@ export function ExperimentManagerView({
                               type="button"
                               onClick={() => handleGeneratePdfForExperiment(exp)}
                               title="Generate PDF Report"
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 py-1 font-sans text-[11px] text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2 py-1 font-sans text-[11px] text-slate-700 hover:border-blue-500/50 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300"
                             >
                               <FileText className="h-3 w-3" />
                               PDF
@@ -1262,7 +1259,7 @@ export function ExperimentManagerView({
                                   });
                                 }
                               }}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-cyan-500/40 bg-cyan-50 px-2 py-1 font-sans text-[11px] font-medium text-cyan-800 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:bg-cyan-500/20"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-blue-500/40 bg-blue-50 px-2 py-1 font-sans text-[11px] font-medium text-blue-800 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
                             >
                               Reopen
                               <ArrowUpRight className="h-3 w-3" />
@@ -1315,7 +1312,7 @@ export function ExperimentManagerView({
           />
 
           {selectedExperiments.length >= 2 && (
-            <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Experiment Comparison ({selectedExperiments.length} Selected)
@@ -1323,7 +1320,7 @@ export function ExperimentManagerView({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2 font-medium">Name</th>
                       <th className="px-3 py-2 font-medium">Category</th>
@@ -1337,7 +1334,7 @@ export function ExperimentManagerView({
                   <tbody className="divide-y divide-slate-200/80 text-slate-800 dark:divide-slate-800/80 dark:text-slate-200">
                     {selectedExperiments.map((exp) => (
                       <tr key={exp.id}>
-                        <td className="px-3 py-2 font-sans font-medium text-cyan-800 dark:text-cyan-200">
+                        <td className="px-3 py-2 font-sans font-medium text-blue-800 dark:text-blue-200">
                           {exp.name}
                         </td>
                         <td className="px-3 py-2 font-sans">{exp.category ?? 'Optimization'}</td>

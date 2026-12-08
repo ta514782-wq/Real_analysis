@@ -97,7 +97,7 @@ export function SettingsView({
       </div>
 
       {/* Theme Appearance Selector */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
           Interface Theme
         </h3>
@@ -108,17 +108,17 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setTheme('dark')}
-            className={`flex min-h-[56px] items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
+            className={`flex min-h-[56px] items-center justify-between rounded-md border px-4 py-3 text-left transition-colors ${
               theme === 'dark'
-                ? 'border-cyan-500 bg-cyan-50 text-cyan-900 dark:bg-cyan-500/15 dark:text-cyan-200'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                ? 'border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-200'
+                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
             }`}
           >
             <div className="flex items-center gap-3">
-              <Moon className="h-4 w-4 text-cyan-500" />
+              <Moon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               <div>
                 <div className="text-xs font-semibold">Dark Scientific Mode</div>
-                <div className="text-[11px] opacity-75">Deep navy surfaces &amp; cyan accents</div>
+                <div className="text-[11px] opacity-75">Dark slate surfaces &amp; muted cobalt accents</div>
               </div>
             </div>
             <span className="font-mono text-xs">{theme === 'dark' ? 'Active' : 'Select'}</span>
@@ -127,14 +127,14 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setTheme('light')}
-            className={`flex min-h-[56px] items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
+            className={`flex min-h-[56px] items-center justify-between rounded-md border px-4 py-3 text-left transition-colors ${
               theme === 'light'
-                ? 'border-cyan-500 bg-cyan-50 text-cyan-900 dark:bg-cyan-500/15 dark:text-cyan-200'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                ? 'border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-200'
+                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
             }`}
           >
             <div className="flex items-center gap-3">
-              <Sun className="h-4 w-4 text-amber-500" />
+              <Sun className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <div>
                 <div className="text-xs font-semibold">Light Academic Mode</div>
                 <div className="text-[11px] opacity-75">High-legibility paper &amp; slate contrast</div>
@@ -146,7 +146,7 @@ export function SettingsView({
       </section>
 
       {/* Default Simulator Parameters */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]">
         <div>
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Default Simulator Configuration
@@ -167,7 +167,7 @@ export function SettingsView({
               step="0.01"
               value={alphaInput}
               onChange={(e) => setAlphaInput(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
           <div>
@@ -179,7 +179,7 @@ export function SettingsView({
               type="number"
               value={maxIterInput}
               onChange={(e) => setMaxIterInput(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
           <div>
@@ -191,7 +191,7 @@ export function SettingsView({
               type="text"
               value={tolInput}
               onChange={(e) => setTolInput(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             />
           </div>
           <div>
@@ -202,7 +202,7 @@ export function SettingsView({
               id="st-alg"
               value={algInput}
               onChange={(e) => setAlgInput(e.target.value as OptimizerAlgorithm)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             >
               <option value="gd">Batch GD</option>
               <option value="momentum">Momentum</option>
@@ -213,8 +213,8 @@ export function SettingsView({
         </div>
 
         {formError && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
-            ✖ {formError}
+          <div className="rounded-md border border-rose-500/40 bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
+            {formError}
           </div>
         )}
 
@@ -222,14 +222,14 @@ export function SettingsView({
           <button
             type="button"
             onClick={handleSavePreferences}
-            className="min-h-[44px] rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+            className="min-h-[44px] rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             {savedToast ? 'Preferences Saved' : 'Save Preferences'}
           </button>
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset to Defaults
@@ -238,7 +238,7 @@ export function SettingsView({
       </section>
 
       {/* Local Browser Data Management */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
         <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
           Local Experiment Storage ({experiments.length} Saved)
         </h3>
@@ -250,7 +250,7 @@ export function SettingsView({
             type="button"
             onClick={handleExportCsv}
             disabled={experiments.length === 0}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
           >
             <Download className="h-3.5 w-3.5" />
             Export Experiments CSV
@@ -261,7 +261,7 @@ export function SettingsView({
               type="button"
               onClick={() => setConfirmClear(true)}
               disabled={experiments.length === 0}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-40 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-300"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-40 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear Stored Experiments
@@ -274,14 +274,14 @@ export function SettingsView({
                   onClearExperiments();
                   setConfirmClear(false);
                 }}
-                className="min-h-[44px] rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+                className="min-h-[44px] rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500"
               >
                 Confirm Delete All ({experiments.length})
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="min-h-[44px] rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                className="min-h-[44px] rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300"
               >
                 Cancel
               </button>

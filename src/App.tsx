@@ -12,7 +12,6 @@ import {
   Briefcase,
   Calculator,
   CheckSquare,
-  ClipboardCheck,
   Compass,
   Download,
   FileText,
@@ -31,7 +30,6 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
-  Presentation,
   Search,
   Settings,
   Sigma,
@@ -65,8 +63,6 @@ import {
 import { ThemeProvider, useTheme } from './core/themeContext';
 import { AnalysisDashboardView } from './modules/AnalysisDashboardView';
 import { CasPrecisionLabView } from './modules/CasPrecisionLabView';
-import { CdaoPresentationView } from './modules/CdaoPresentationView';
-import { CdaoReadinessView } from './modules/CdaoReadinessView';
 import { ConvergenceAnalyzerView } from './modules/ConvergenceAnalyzerView';
 import { ExperimentManagerView } from './modules/ExperimentManagerView';
 import { FunctionExplorerView } from './modules/FunctionExplorerView';
@@ -115,8 +111,6 @@ const WORKSPACE_ICONS: Record<ActiveWorkspaceId, typeof Activity> = {
   research: FlaskConical,
   practical_apps: Briefcase,
   impact: Gauge,
-  presentation: Presentation,
-  readiness: ClipboardCheck,
 };
 
 function readInitialExperiments(): { items: SavedExperiment[]; warning: string | null } {
@@ -227,25 +221,25 @@ function AppShell() {
       : 'sequences';
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#07090E] dark:text-slate-100 lg:flex">
-      {/* Desktop Collapsible Left Sidebar */}
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#0D1117] dark:text-slate-100 lg:flex">
+      {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 dark:border-slate-800 dark:bg-[#0B0E17] lg:flex ${
-          sidebarCollapsed ? 'w-[68px]' : 'w-64'
+        className={`hidden shrink-0 flex-col border-r border-slate-200 bg-slate-100/70 transition-[width] duration-150 dark:border-slate-800 dark:bg-[#11161F] lg:flex ${
+          sidebarCollapsed ? 'w-16' : 'w-60'
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3.5 dark:border-slate-800">
+        <div className="flex h-13 items-center justify-between border-b border-slate-200 px-3.5 dark:border-slate-800">
           {!sidebarCollapsed && (
             <button
               type="button"
               onClick={() => navigateTo('overview')}
               className="text-left focus:outline-none"
             >
-              <div className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <div className="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 GradAI
               </div>
-              <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                MATH 303 Laboratory
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Analysis &amp; Optimization
               </div>
             </button>
           )}
@@ -254,7 +248,7 @@ function AppShell() {
             onClick={() => setSidebarCollapsed((c) => !c)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${
+            className={`flex min-h-[34px] min-w-[34px] items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${
               sidebarCollapsed ? 'mx-auto' : ''
             }`}
           >
@@ -267,11 +261,11 @@ function AppShell() {
         </div>
 
         <nav className="flex-1 space-y-4 overflow-y-auto p-2.5" aria-label="Laboratory Navigation">
-          {/* Primary Dashboards */}
-          <div className="space-y-1 border-b border-slate-200 pb-3 dark:border-slate-800">
+          {/* Core Dashboards */}
+          <div className="space-y-0.5 border-b border-slate-200 pb-3 dark:border-slate-800">
             {!sidebarCollapsed && (
-              <div className="px-2.5 pb-0.5 text-[11px] font-semibold tracking-wide text-cyan-700 dark:text-cyan-400">
-                Dashboards
+              <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Core Views
               </div>
             )}
             {PRIMARY_DASHBOARD_IDS.map((dashId) => {
@@ -284,10 +278,10 @@ function AppShell() {
                   type="button"
                   onClick={() => navigateTo(item.id)}
                   title={sidebarCollapsed ? item.label : undefined}
-                  className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-slate-100'
+                      ? 'bg-white text-blue-700 shadow-2xs ring-1 ring-slate-200 dark:bg-[#1A2230] dark:text-blue-400 dark:ring-slate-700'
+                      : 'text-slate-700 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
                   } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -303,9 +297,9 @@ function AppShell() {
             );
             if (items.length === 0) return null;
             return (
-              <div key={group} className="space-y-1">
+              <div key={group} className="space-y-0.5">
                 {!sidebarCollapsed && (
-                  <div className="px-2.5 pb-0.5 text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-500">
+                  <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     {group}
                   </div>
                 )}
@@ -318,10 +312,10 @@ function AppShell() {
                       type="button"
                       onClick={() => navigateTo(item.id)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`flex min-h-[35px] w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-100'
+                          ? 'bg-white font-medium text-blue-700 shadow-2xs ring-1 ring-slate-200 dark:bg-[#1A2230] dark:text-blue-400 dark:ring-slate-700'
+                          : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
                       } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
@@ -338,23 +332,23 @@ function AppShell() {
           {!sidebarCollapsed ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between font-mono text-[11px]">
-                <span>Tests</span>
+                <span>Checks</span>
                 <button
                   type="button"
                   onClick={() => navigateTo('verification')}
                   className={
                     coreTestsSummary.passed === coreTestsSummary.total
-                      ? 'text-emerald-700 hover:underline dark:text-emerald-400'
-                      : 'text-rose-700 hover:underline dark:text-rose-400'
+                      ? 'text-teal-700 hover:underline dark:text-teal-400'
+                      : 'text-red-700 hover:underline dark:text-red-400'
                   }
                 >
-                  {coreTestsSummary.passed}/{coreTestsSummary.total} Passing
+                  {coreTestsSummary.passed}/{coreTestsSummary.total} Pass
                 </button>
               </div>
               <a
                 href="/gradai-repository.zip"
                 download="gradai-repository.zip"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-cyan-700 hover:underline dark:text-cyan-400"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-blue-700 hover:underline dark:text-blue-400"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download Source (.zip)
@@ -366,7 +360,7 @@ function AppShell() {
               download="gradai-repository.zip"
               aria-label="Download Source Archive"
               title="Download Source Archive"
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-md text-cyan-700 hover:bg-slate-100 dark:text-cyan-400 dark:hover:bg-slate-800"
+              className="mx-auto flex h-9 w-9 items-center justify-center rounded-md text-blue-700 hover:bg-slate-200 dark:text-blue-400 dark:hover:bg-slate-800"
             >
               <Download className="h-4 w-4" />
             </a>
@@ -376,14 +370,14 @@ function AppShell() {
 
       {/* Main Workspace Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact Sticky Top Bar (< 15% Android mobile cap: h-14 = 56px) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xs sm:px-6 dark:border-slate-800 dark:bg-[#0B0E17]/95">
+        {/* Minimal Sticky Header */}
+        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:px-6 dark:border-slate-800 dark:bg-[#11161F]">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle navigation menu"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -405,7 +399,7 @@ function AppShell() {
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Search workspaces"
-              className="flex min-h-[38px] items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:border-cyan-500/60 hover:text-slate-900 dark:border-slate-800 dark:bg-[#07090E] dark:text-slate-300 dark:hover:text-slate-100 whitespace-nowrap"
+              className="flex min-h-[36px] items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-300 dark:hover:text-slate-100 whitespace-nowrap"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Search</span>
@@ -419,7 +413,7 @@ function AppShell() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-cyan-500/60 dark:border-slate-800 dark:bg-[#07090E] dark:text-slate-200 whitespace-nowrap"
+              className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-200 whitespace-nowrap"
             >
               {theme === 'dark' ? (
                 <>
@@ -428,7 +422,7 @@ function AppShell() {
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-cyan-700" />
+                  <Moon className="h-3.5 w-3.5 text-slate-600" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
@@ -439,7 +433,7 @@ function AppShell() {
               onClick={() => setHelpOpen(true)}
               aria-label="Open documentation and syntax help"
               title="Syntax & Documentation"
-              className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:border-cyan-500/60 dark:border-slate-800 dark:bg-[#07090E] dark:text-slate-200"
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-200"
             >
               <HelpCircle className="h-4 w-4" />
             </button>
@@ -449,13 +443,13 @@ function AppShell() {
         {/* Mobile Drawer Navigation */}
         {mobileMenuOpen && (
           <nav
-            className="max-h-[75vh] overflow-y-auto border-b border-slate-200 bg-white p-4 lg:hidden dark:border-slate-800 dark:bg-[#0B0E17]"
+            className="max-h-[75vh] overflow-y-auto border-b border-slate-200 bg-white p-4 lg:hidden dark:border-slate-800 dark:bg-[#11161F]"
             aria-label="Mobile Laboratory Navigation"
           >
             <div className="space-y-4">
               <div className="space-y-1.5 border-b border-slate-200 pb-3 dark:border-slate-800">
-                <div className="px-1 text-xs font-semibold text-cyan-700 dark:text-cyan-400">
-                  Dashboards
+                <div className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Core Views
                 </div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {PRIMARY_DASHBOARD_IDS.map((dashId) => {
@@ -467,10 +461,10 @@ function AppShell() {
                         key={item.id}
                         type="button"
                         onClick={() => navigateTo(item.id)}
-                        className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                        className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium transition-colors ${
                           active
-                            ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                            : 'border border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-200'
+                            ? 'bg-blue-700 text-white dark:bg-blue-600 dark:text-white'
+                            : 'border border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-200'
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" />
@@ -488,7 +482,7 @@ function AppShell() {
                 if (items.length === 0) return null;
                 return (
                   <div key={group} className="space-y-1.5">
-                    <div className="px-1 text-xs font-semibold text-slate-500">{group}</div>
+                    <div className="px-1 text-xs font-medium text-slate-500">{group}</div>
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                       {items.map((item) => {
                         const Icon = WORKSPACE_ICONS[item.id];
@@ -498,10 +492,10 @@ function AppShell() {
                             key={item.id}
                             type="button"
                             onClick={() => navigateTo(item.id)}
-                            className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                            className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium transition-colors ${
                               active
-                                ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                                : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-300'
+                                ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800'
+                                : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-300'
                             }`}
                           >
                             <Icon className="h-4 w-4 shrink-0" />
@@ -520,16 +514,16 @@ function AppShell() {
                   onClick={() => navigateTo('verification')}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 font-mono text-xs hover:underline ${
                     coreTestsSummary.passed === coreTestsSummary.total
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-rose-700 dark:text-rose-400'
+                      ? 'text-teal-700 dark:text-teal-400'
+                      : 'text-red-700 dark:text-red-400'
                   }`}
                 >
-                  Tests: {coreTestsSummary.passed}/{coreTestsSummary.total} Passing
+                  Checks: {coreTestsSummary.passed}/{coreTestsSummary.total} Pass
                 </button>
                 <a
                   href="/gradai-repository.zip"
                   download="gradai-repository.zip"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 font-mono text-xs text-cyan-700 hover:underline dark:text-cyan-400"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 font-mono text-xs text-blue-700 hover:underline dark:text-blue-400"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Source (.zip)
@@ -608,20 +602,6 @@ function AppShell() {
           )}
           {activeTab === 'impact' && (
             <ImpactDashboardView
-              coreTestsSummary={coreTestsSummary}
-              savedExperimentsCount={experiments.length}
-              onNavigate={navigateTo}
-            />
-          )}
-          {activeTab === 'presentation' && (
-            <CdaoPresentationView
-              coreTestsSummary={coreTestsSummary}
-              savedExperimentsCount={experiments.length}
-              onNavigate={navigateTo}
-            />
-          )}
-          {activeTab === 'readiness' && (
-            <CdaoReadinessView
               coreTestsSummary={coreTestsSummary}
               savedExperimentsCount={experiments.length}
               onNavigate={navigateTo}

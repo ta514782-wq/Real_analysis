@@ -20,6 +20,8 @@ import {
 } from 'recharts';
 import { MathTex } from '../components/MathTex';
 import { MetricCard } from '../components/MetricCard';
+import { sanitizeCsvTextCell } from '../core/experimentStorage';
+import type { ActiveWorkspaceId } from '../core/navigation';
 import {
   MATH_MODEL_DOCS,
   NOTEBOOK_NOTATION_GLOSSARY,
@@ -30,9 +32,7 @@ import {
   ResearchBenchmarkSuiteResult,
   executePracticalApplication,
   runResearchBenchmarkSuite,
-} from '../core/cdaoResearchEngine';
-import { sanitizeCsvTextCell } from '../core/experimentStorage';
-import type { ActiveWorkspaceId } from '../core/navigation';
+} from '../core/researchEngine';
 
 export type ResearchSubTab = 'problem' | 'models' | 'experiments' | 'applications' | 'notation';
 
@@ -52,12 +52,10 @@ export function ResearchValidationView({
   const [notationFilter, setNotationFilter] = useState<'All' | NotationDomain>('All');
   const [notationSearch, setNotationSearch] = useState('');
 
-  // Reproducible Benchmark State
   const [benchmarkRun, setBenchmarkRun] = useState<ResearchBenchmarkSuiteResult>(() =>
     runResearchBenchmarkSuite()
   );
 
-  // Practical Applications State
   const [appParams, setAppParams] = useState<Record<PracticalAppSpec['id'], number>>({
     production_cost: 9.0,
     housing_pricing: 0.05,
@@ -146,48 +144,44 @@ export function ResearchValidationView({
 
   return (
     <div className="space-y-6">
-      {/* Header & Section Tabs */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      {/* Header & Navigation Tabs */}
+      <section className="space-y-4 border-b border-slate-200 pb-5 dark:border-slate-800">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-1.5">
-            <div className="font-mono text-xs text-cyan-700 dark:text-cyan-400">
-              CDAO 2027 Research · Documentation, Methodology &amp; Experimental Suite
-            </div>
+          <div className="max-w-3xl space-y-1">
             <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              Mathematical Research &amp; Experimental Validation Center
+              Documentation, Benchmarks &amp; Applied Workflows
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              Bridges formal Real Analysis definitions with executable numerical benchmarks, transparent model assumptions, and applied optimization scenarios.
+              Formal mathematical definitions, documented assumptions, reproducible 4-dataset benchmarks, interactive applied solvers, and notebook notation reference.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('verification')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 whitespace-nowrap"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-slate-400 dark:border-slate-700 dark:bg-[#151B26] dark:text-slate-200 whitespace-nowrap"
             >
-              Verification Suite
+              Verification Center
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('impact')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 whitespace-nowrap"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
             >
-              Impact Dashboard
+              Performance &amp; Validation
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Interactive Tab Selector */}
-        <div className="mt-5 flex flex-wrap gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-1.5 dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="flex flex-wrap gap-1.5 rounded-lg border border-slate-200 bg-slate-100/70 p-1 dark:border-slate-800 dark:bg-[#11161F]">
           {[
-            { id: 'problem' as const, label: '01. Problem & Motivation', icon: Compass },
-            { id: 'models' as const, label: '02. Mathematical Models', icon: BookOpen },
-            { id: 'experiments' as const, label: '03. 4-Dataset Benchmarks', icon: FlaskConical },
-            { id: 'applications' as const, label: '04. Practical Applications', icon: Briefcase },
-            { id: 'notation' as const, label: '05. Notebook Notation', icon: Sigma },
+            { id: 'problem' as const, label: 'Methodology & Scope', icon: Compass },
+            { id: 'models' as const, label: 'Mathematical Models', icon: BookOpen },
+            { id: 'experiments' as const, label: 'Dataset Benchmarks', icon: FlaskConical },
+            { id: 'applications' as const, label: 'Applied Workflows', icon: Briefcase },
+            { id: 'notation' as const, label: 'Notebook Notation', icon: Sigma },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -196,10 +190,10 @@ export function ResearchValidationView({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                    : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#0F141D] dark:hover:text-slate-100'
+                    ? 'bg-white text-blue-700 shadow-2xs ring-1 ring-slate-200 dark:bg-[#1A2230] dark:text-blue-400 dark:ring-slate-700'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -210,66 +204,66 @@ export function ResearchValidationView({
         </div>
       </section>
 
-      {/* TAB 1: Problem Statement & Research Motivation */}
+      {/* TAB 1: Methodology & Scope */}
       {activeTab === 'problem' && (
         <section className="space-y-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <article className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+            <article className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                1. Problem Statement
+                Analytical Motivation
               </h3>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                Undergraduate Real Analysis courses (such as MATH 303) teach formal definitions—ε–δ limits, Cauchy sequences, Taylor remainders, differentiability, and Hessian convexity—mostly as static chalkboard symbolism, whereas optimization and Machine Learning tools often present gradient algorithms as opaque black-box API calls without analytical convergence guarantees or finite-precision diagnostics.
+                Real Analysis courses present formal definitions—ε–δ limits, Cauchy sequences, Taylor remainders, differentiability, and Hessian convexity—as symbolic proofs, whereas optimization libraries frequently wrap solvers as opaque black-box routines without convergence hypotheses or finite-precision diagnostics.
               </p>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Because students rarely observe how abstract hypotheses (e.g., L-smoothness, 0 &lt; α &lt; 2/L, kinks at |x|, or IEEE-754 subtractive cancellation) translate into concrete numerical trajectories, conceptual misconceptions persist between mathematical proof and computational execution.
+                By connecting abstract hypotheses (L-smoothness, 0 &lt; α &lt; 2/L, non-smooth kinks at |x|, and IEEE-754 subtractive cancellation) directly to inspectable trajectories, GradAI bridges analytical theory and numerical behavior.
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+            <article className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                2. Research Motivation &amp; Proposed Solution
+                Engineering Architecture
               </h3>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                GradAI unifies formal Real Analysis, symbolic/64-digit BigNumber differentiation, interactive 1D/2D/3D optimization simulators, and from-scratch Machine Learning inside one client-side laboratory where every plotted curve is derived directly from inspectable TypeScript engines (`src/core/*`).
+                Every chart, derivative, limit witness, and training epoch in GradAI runs locally in deterministic TypeScript modules (<span className="font-mono">src/core/*</span>) without server dependency or synthetic outputs.
               </p>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Unlike opaque solver wrappers, GradAI explicitly separates deductive proofs from finite numerical evidence, diagnoses non-differentiable kinks (`abs(x)`), detects degenerate Hessians (`x⁴ + y⁴`), and benchmarks 6 first-order optimizers transparently.
+                Formal deductive proofs remain explicitly distinguished from finite grid sampling, degenerate Hessians (<span className="font-mono">x⁴ + y⁴</span>) are flagged conservatively as inconclusive, and 64-digit <span className="font-mono">BigNumber</span> arithmetic isolates IEEE-754 cancellation error.
               </p>
             </article>
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            <article className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <article className="rounded-lg border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#151B26]">
               <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Intended Users
               </h4>
               <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                <li>Undergraduate Mathematics &amp; Computer Science students studying Real Analysis and Numerical Methods.</li>
-                <li>University instructors demonstrating ε–δ counterexamples, Taylor remainders, and saddle points live in lectures.</li>
-                <li>Independent ML learners inspecting Batch GD, SGD, Mini-Batch, Momentum, RMSProp, and Adam math from scratch.</li>
+                <li>Mathematics &amp; Computer Science students studying Real Analysis and Numerical Methods.</li>
+                <li>Instructors demonstrating ε–δ counterexamples, Taylor remainders, and saddle points live.</li>
+                <li>Practitioners inspecting Batch GD, SGD, Mini-Batch, Momentum, RMSProp, and Adam from scratch.</li>
               </ul>
             </article>
 
-            <article className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <article className="rounded-lg border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#151B26]">
               <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Existing Challenges Addressed
+                Diagnostic Safeguards
               </h4>
               <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                <li>Misinterpreting h = 10⁻¹⁶ IEEE-754 roundoff spikes as mathematical failure of limits.</li>
-                <li>Conflating stationary points (∇f = 0) with global minima on non-convex or degenerate surfaces.</li>
-                <li>Assuming small ML training MSE generalizes without train/validation splitting or Ridge regularization.</li>
+                <li>Distinguishes h = 10⁻¹⁶ IEEE-754 roundoff spikes from analytic limit failure.</li>
+                <li>Separates stationary points (∇f = 0) from strict minima via spectral Hessian checks.</li>
+                <li>Enforces leakage-free train/validation Z-score splits across all ML regression/classification runs.</li>
               </ul>
             </article>
 
-            <article className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <article className="rounded-lg border border-slate-200 bg-white p-5 space-y-2.5 dark:border-slate-800 dark:bg-[#151B26]">
               <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Explicit Scope &amp; Limitations
+                Explicit Scope &amp; Boundaries
               </h4>
               <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                <li>Runs 100% client-side in browser memory and storage (no cloud GPU clusters for deep neural networks).</li>
-                <li>3D plotting supports 2-variable expressions f(x, y); higher dimensions run in n-D CAS / ML regression modules.</li>
-                <li>External classroom learning-outcome surveys remain future empirical validation (not fabricated in-app).</li>
+                <li>Executes 100% client-side in browser memory and storage (lightweight tabular &amp; low-dim neural models).</li>
+                <li>3D plotting supports 2-variable expressions f(x, y); higher dimensions run in n-D CAS &amp; ML modules.</li>
+                <li>Grid checks provide counterexamples and numerical evidence, not universal symbolic proofs.</li>
               </ul>
             </article>
           </div>
@@ -279,9 +273,9 @@ export function ResearchValidationView({
       {/* TAB 2: Mathematical Model Documentation */}
       {activeTab === 'models' && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
             <div className="text-xs text-slate-600 dark:text-slate-400">
-              Showing {filteredModels.length} documented mathematical models linked to live simulators &amp; pure TypeScript engines.
+              Showing {filteredModels.length} documented mathematical models linked to live engines.
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(['All', 'Real Analysis', 'Numerical Optimization', 'Machine Learning'] as const).map(
@@ -292,8 +286,8 @@ export function ResearchValidationView({
                     onClick={() => setModelFilter(domain)}
                     className={`min-h-[34px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       modelFilter === domain
-                        ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                        ? 'bg-blue-700 text-white dark:bg-blue-600'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-300'
                     }`}
                   >
                     {domain}
@@ -307,11 +301,11 @@ export function ResearchValidationView({
             {filteredModels.map((model) => (
               <article
                 key={model.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]"
+                className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]"
               >
                 <div className="flex flex-col gap-3 border-b border-slate-200 pb-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                   <div>
-                    <div className="font-mono text-xs text-cyan-700 dark:text-cyan-400">
+                    <div className="font-mono text-xs text-blue-700 dark:text-blue-400">
                       {model.domain} · {model.sourceModule}
                     </div>
                     <h3 className="mt-1 font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -321,9 +315,9 @@ export function ResearchValidationView({
                   <button
                     type="button"
                     onClick={() => onNavigate(model.workspaceId)}
-                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 self-start rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-cyan-500/60 hover:text-cyan-700 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 dark:hover:text-cyan-300 whitespace-nowrap"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 self-start rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-200 whitespace-nowrap"
                   >
-                    Open Interactive Module
+                    Open Module
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -332,7 +326,7 @@ export function ResearchValidationView({
                   {model.definition}
                 </p>
 
-                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-[#0D1117]">
                   <MathTex block tex={model.equationTex} />
                 </div>
 
@@ -373,34 +367,34 @@ export function ResearchValidationView({
         </section>
       )}
 
-      {/* TAB 3: Research Experiments & 4-Dataset Benchmark Runner */}
+      {/* TAB 3: Reproducible 4-Dataset Benchmarks */}
       {activeTab === 'experiments' && (
         <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                Reproducible 4-Dataset Experimental Benchmark Suite
+                4-Dataset Experimental Benchmark Suite
               </h3>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                Executes live deterministic experiments across 1D analytical quadratics, 2D ill-conditioned &amp; non-convex surfaces, and built-in tabular ML regression using identical browser math engines.
+                Executes live deterministic runs across 1D analytical quadratics, 2D ill-conditioned &amp; non-convex surfaces, and built-in tabular ML regression.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleExportBenchmarksCsv}
-                className="flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200 whitespace-nowrap"
+                className="flex min-h-[38px] items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-200 whitespace-nowrap"
               >
                 <Download className="h-3.5 w-3.5" />
-                Export Benchmark CSV
+                Export CSV
               </button>
               <button
                 type="button"
                 onClick={() => setBenchmarkRun(runResearchBenchmarkSuite())}
-                className="flex min-h-[40px] items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 whitespace-nowrap"
+                className="flex min-h-[38px] items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
               >
                 <Play className="h-3.5 w-3.5" />
-                Re-Execute All 4 Datasets
+                Re-Run Benchmarks
               </button>
             </div>
           </div>
@@ -410,7 +404,7 @@ export function ResearchValidationView({
               label="Total Experimental Runs"
               value={String(benchmarkRun.totalRuns)}
               detail="4 datasets · 1D, 2D & 6 ML optimizers"
-              tone="cyan"
+              tone="blue"
             />
             <MetricCard
               label="Converged / High-Fit Runs"
@@ -426,10 +420,9 @@ export function ResearchValidationView({
             />
           </div>
 
-          {/* Chart: 2D Valley Iterations Comparison */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Measured Iterations on Ill-Conditioned Valley f(x, y) = x² + 8y² (Lower is Faster)
+              Iterations on Ill-Conditioned Valley f(x, y) = x² + 8y²
             </h4>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Identical start X₀ = (3.5, 1.5), α = 0.09, ε = 10⁻⁵, maxIter = 250.
@@ -437,23 +430,22 @@ export function ResearchValidationView({
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={valleyChartData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.25} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#64748B" opacity={0.22} />
                   <XAxis dataKey="optimizer" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Bar dataKey="iterations" name="Iterations Executed" fill="#06B6D4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="iterations" name="Iterations Executed" fill="#2563EB" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Full Experimental Results Table */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs tabular-nums">
-                <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Dataset &amp; Origin</th>
+                    <th className="px-4 py-3 font-medium">Dataset</th>
                     <th className="px-4 py-3 font-medium">Optimizer</th>
                     <th className="px-4 py-3 font-medium">Initial Obj</th>
                     <th className="px-4 py-3 font-medium">Final Obj</th>
@@ -463,7 +455,7 @@ export function ResearchValidationView({
                     <th className="px-4 py-3 font-medium">Status / Reference</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {benchmarkRun.rows.map((r, idx) => (
                     <tr key={`${r.datasetId}-${idx}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                       <td className="px-4 py-3">
@@ -474,14 +466,14 @@ export function ResearchValidationView({
                         {r.optimizerLabel}
                       </td>
                       <td className="px-4 py-3 font-mono">{r.initialObjective.toExponential(2)}</td>
-                      <td className="px-4 py-3 font-mono text-cyan-700 dark:text-cyan-300">
+                      <td className="px-4 py-3 font-mono text-blue-700 dark:text-blue-400">
                         {r.finalObjective.toExponential(2)}
                       </td>
                       <td className="px-4 py-3 font-mono">{r.iterationsExecuted}</td>
                       <td className="px-4 py-3 font-mono">{r.finalGradNorm.toExponential(2)}</td>
                       <td className="px-4 py-3 font-mono text-slate-500">{r.executionMs.toFixed(2)} ms</td>
                       <td className="px-4 py-3">
-                        <div className="font-medium text-emerald-700 dark:text-emerald-400">
+                        <div className="font-medium text-teal-700 dark:text-teal-400">
                           {r.convergenceStatus}
                         </div>
                         <div className="mt-0.5 text-[11px] text-slate-500">{r.referenceMetricNote}</div>
@@ -495,7 +487,7 @@ export function ResearchValidationView({
         </section>
       )}
 
-      {/* TAB 4: Practical Application Laboratory */}
+      {/* TAB 4: Applied Workflows */}
       {activeTab === 'applications' && (
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {PRACTICAL_APP_SPECS.map((spec) => {
@@ -513,17 +505,17 @@ export function ResearchValidationView({
             return (
               <article
                 key={spec.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]"
+                className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]"
               >
                 <div className="space-y-3">
-                  <div className="font-mono text-xs text-cyan-700 dark:text-cyan-400">
+                  <div className="font-mono text-xs text-blue-700 dark:text-blue-400">
                     {spec.domainLabel} · {spec.dataOriginLabel}
                   </div>
                   <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                     {spec.title}
                   </h3>
                   <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">Practical Problem: </span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Problem: </span>
                     {spec.practicalProblem}
                   </p>
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -531,17 +523,16 @@ export function ResearchValidationView({
                     {spec.formulation} {spec.assumptions}
                   </p>
 
-                  <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]">
+                  <div className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0D1117]">
                     <MathTex block tex={spec.objectiveTex} />
                   </div>
 
-                  {/* Live Parameter Slider + Solver Trigger */}
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+                  <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5 space-y-3 dark:border-slate-800 dark:bg-[#0D1117]">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-slate-700 dark:text-slate-300">
                         {paramConfig.label}
                       </span>
-                      <span className="font-mono font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
                         {paramVal.toFixed(2)}
                       </span>
                     </div>
@@ -559,7 +550,7 @@ export function ResearchValidationView({
                           [spec.id]: executePracticalApplication(spec.id, nextVal),
                         }));
                       }}
-                      className="w-full accent-cyan-600 dark:accent-cyan-500"
+                      className="w-full accent-blue-700 dark:accent-blue-500"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
@@ -570,15 +561,15 @@ export function ResearchValidationView({
                             [spec.id]: executePracticalApplication(spec.id, paramVal),
                           }))
                         }
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-cyan-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
                       >
                         <Play className="h-3.5 w-3.5" />
-                        Run Mathematical Solver
+                        Run Solver
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate(spec.workspaceId)}
-                        className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-cyan-700 hover:underline dark:text-cyan-400"
+                        className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
                       >
                         Open Full Lab
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -597,7 +588,7 @@ export function ResearchValidationView({
                       {res.summaryMetrics.map((m) => (
                         <div
                           key={m.label}
-                          className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]"
+                          className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0D1117]"
                         >
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}</div>
                           <div className="mt-0.5 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
@@ -620,14 +611,14 @@ export function ResearchValidationView({
       {/* TAB 5: Notebook Mathematical Notation Glossary */}
       {activeTab === 'notation' && (
         <section className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   Notebook Mathematical Notation &amp; Symbol Reference
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                  All mathematical notation across GradAI written in textbook/notebook form (superscripts, subscripts, Greek letters, norms, and operators). You can also type notebook symbols like <span className="font-mono text-cyan-700 dark:text-cyan-300">x² + 2·y²</span> or <span className="font-mono text-cyan-700 dark:text-cyan-300">x⁴ − 3x²</span> directly into function inputs.
+                  Mathematical notation rendered across GradAI in textbook form. Expression inputs also accept notebook Unicode symbols such as <span className="font-mono text-blue-700 dark:text-blue-400">x² + 2·y²</span> or <span className="font-mono text-blue-700 dark:text-blue-400">x⁴ − 3x²</span>.
                 </p>
               </div>
               <input
@@ -636,7 +627,7 @@ export function ResearchValidationView({
                 onChange={(e) => setNotationSearch(e.target.value)}
                 placeholder="Search symbol, meaning, or lab..."
                 aria-label="Search notebook mathematical notation"
-                className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none lg:w-64 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="min-h-[38px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none lg:w-64 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -657,8 +648,8 @@ export function ResearchValidationView({
                   onClick={() => setNotationFilter(domain)}
                   className={`min-h-[34px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     notationFilter === domain
-                      ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                      ? 'bg-blue-700 text-white dark:bg-blue-600'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-300'
                   }`}
                 >
                   {domain}
@@ -671,10 +662,10 @@ export function ResearchValidationView({
             {filteredNotations.map((entry) => (
               <article
                 key={entry.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]"
+                className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-slate-800">
-                  <span className="font-mono text-[11px] font-semibold text-cyan-700 dark:text-cyan-400">
+                  <span className="font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                     {entry.domain}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -686,14 +677,14 @@ export function ResearchValidationView({
                   {entry.symbolNotebook}
                 </div>
 
-                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0D1117]">
                   <MathTex block tex={entry.latex} />
                 </div>
 
                 <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                   {entry.meaning}
                 </p>
-                <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-cyan-800 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-cyan-300">
+                <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-800 dark:border-slate-800 dark:bg-[#0D1117] dark:text-slate-300">
                   Notebook example: {entry.notebookExample}
                 </div>
               </article>

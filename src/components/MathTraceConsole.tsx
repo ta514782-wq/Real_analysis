@@ -141,16 +141,16 @@ export function buildSimulationTraceEvents(
 }
 
 const TAG_CLASS: Record<MathLogEntry['tag'], string> = {
-  EVAL: 'text-cyan-700 dark:text-cyan-400',
+  EVAL: 'text-blue-700 dark:text-blue-400',
   STEP: 'text-slate-500 dark:text-slate-400',
-  CONV: 'text-emerald-700 dark:text-emerald-400',
+  CONV: 'text-teal-700 dark:text-teal-400',
   WARN: 'text-amber-700 dark:text-amber-400',
   ERR: 'text-rose-700 dark:text-rose-400',
 };
 
 const MSG_CLASS: Record<MathLogTone, string> = {
   info: 'text-slate-800 dark:text-slate-200',
-  converged: 'text-emerald-800 dark:text-emerald-300',
+  converged: 'text-teal-800 dark:text-teal-300',
   warn: 'text-amber-800 dark:text-amber-200',
   error: 'text-rose-800 dark:text-rose-300',
 };
@@ -191,13 +191,13 @@ export function MathTraceConsole({
 
   return (
     <div
-      className={`eval-surface-transition rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D] ${
+      className={`eval-surface-transition rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26] ${
         highlighted ? 'eval-surface-active' : ''
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+          <Terminal className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Mathematical Event Console
           </h3>
@@ -210,11 +210,11 @@ export function MathTraceConsole({
             type="button"
             onClick={handleCopy}
             disabled={entries.length === 0}
-            className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
+            className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
           >
             {copied ? (
               <>
-                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3 w-3 text-teal-600 dark:text-teal-400" />
                 Copied
               </>
             ) : (
@@ -228,7 +228,7 @@ export function MathTraceConsole({
             type="button"
             onClick={onClear}
             disabled={entries.length === 0}
-            className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
+            className="flex min-h-[36px] items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
           >
             <Trash2 className="h-3 w-3" />
             Clear
@@ -241,7 +241,7 @@ export function MathTraceConsole({
         role="log"
         aria-label="Mathematical optimization event log"
         aria-live="polite"
-        className="max-h-56 min-h-[7rem] overflow-y-auto bg-slate-50 px-4 py-3 font-mono text-xs leading-relaxed tabular-nums dark:bg-[#07090E]"
+        className="max-h-56 min-h-[7rem] overflow-y-auto bg-slate-50 px-4 py-3 font-mono text-xs leading-relaxed tabular-nums dark:bg-[#0D1117]"
       >
         {entries.length === 0 ? (
           <div className="text-slate-500">

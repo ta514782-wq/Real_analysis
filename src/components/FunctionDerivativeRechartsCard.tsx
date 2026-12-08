@@ -95,12 +95,12 @@ function CoordinateGridTooltip({ active, payload, label }: GridTooltipProps) {
       : "f'(x) < 0 (decreasing)";
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs dark:border-slate-700 dark:bg-[#0B0F17]/95">
+    <div className="rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs dark:border-slate-700 dark:bg-[#11161F]/95">
       <div className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
         x = {Number.isFinite(xVal) ? xVal.toFixed(3) : '—'}
       </div>
       <div className="mt-1 space-y-0.5 font-mono tabular-nums">
-        <div className="text-sky-700 dark:text-sky-400">
+        <div className="text-blue-700 dark:text-blue-400">
           f(x) = {fxVal !== null ? fxVal.toFixed(4) : 'Undefined'}
         </div>
         <div className="text-violet-700 dark:text-violet-400">
@@ -150,7 +150,7 @@ export function FunctionDerivativeRechartsCard({
 
   if (analysis.dimension !== 1) return null;
 
-  const fxStroke = isDark ? '#38BDF8' : '#0284C7';
+  const fxStroke = isDark ? '#60A5FA' : '#1D4ED8';
   const dfxStroke = isDark ? '#A78BFA' : '#7C3AED';
   const gridStroke = isDark ? '#1E293B' : '#E2E8F0';
   const axisLineStroke = isDark ? '#475569' : '#94A3B8';
@@ -160,12 +160,12 @@ export function FunctionDerivativeRechartsCard({
   return (
     <section
       aria-label="Recharts Function and Analytical Derivative Grid"
-      className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-slate-800 dark:bg-[#0F141D]"
+      className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-slate-800 dark:bg-[#151B26]"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
-            Recharts Coordinate Grid
+          <div className="font-mono text-[11px] font-medium text-blue-700 dark:text-blue-400">
+            Coordinate Grid
           </div>
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Simultaneous <span className="font-mono">f(x)</span> &amp; Analytical{' '}
@@ -182,8 +182,8 @@ export function FunctionDerivativeRechartsCard({
             onClick={() => setShowFx((v) => !v)}
             className={`min-h-[36px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               showFx
-                ? 'border-sky-500/60 bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
-                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
             }`}
           >
             f(x)
@@ -194,7 +194,7 @@ export function FunctionDerivativeRechartsCard({
             className={`min-h-[36px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               showDfx
                 ? 'border-violet-500/60 bg-violet-50 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300'
-                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
             }`}
           >
             f&apos;(x)
@@ -205,7 +205,7 @@ export function FunctionDerivativeRechartsCard({
             className={`min-h-[36px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               showProbe
                 ? 'border-amber-500/60 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
             }`}
           >
             Probe
@@ -215,15 +215,15 @@ export function FunctionDerivativeRechartsCard({
 
       {/* Paired Symbolic Formula Strip */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]">
-          <div className="text-[11px] font-medium text-sky-700 dark:text-sky-400">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#11161F]">
+          <div className="text-[11px] font-medium text-blue-700 dark:text-blue-400">
             Original Function
           </div>
           <div className="overflow-x-auto">
             <MathTex tex={`f(x) = ${analysis.latexF}`} />
           </div>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#11161F]">
           <div className="text-[11px] font-medium text-violet-700 dark:text-violet-400">
             Analytical Derivative
           </div>
@@ -234,7 +234,7 @@ export function FunctionDerivativeRechartsCard({
       </div>
 
       {/* Recharts Dual Coordinate Grid */}
-      <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-2 sm:h-[350px] dark:border-slate-800 dark:bg-[#0B0F17]">
+      <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-2 sm:h-[350px] dark:border-slate-800 dark:bg-[#11161F]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={series.points}
@@ -329,7 +329,7 @@ export function FunctionDerivativeRechartsCard({
                 y={probeEval.fx}
                 r={5}
                 fill={fxStroke}
-                stroke={isDark ? '#07090E' : '#FFFFFF'}
+                stroke={isDark ? '#0D1117' : '#FFFFFF'}
                 strokeWidth={1.5}
               />
             )}
@@ -340,7 +340,7 @@ export function FunctionDerivativeRechartsCard({
                 y={probeEval.dfx}
                 r={5}
                 fill={dfxStroke}
-                stroke={isDark ? '#07090E' : '#FFFFFF'}
+                stroke={isDark ? '#0D1117' : '#FFFFFF'}
                 strokeWidth={1.5}
               />
             )}
@@ -350,19 +350,19 @@ export function FunctionDerivativeRechartsCard({
 
       {/* Probe Synchronization Readout */}
       <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">Probe x: </span>
           <span className="font-semibold text-amber-700 dark:text-amber-300">
             {probeX.toFixed(2)}
           </span>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">f(x): </span>
-          <span className="font-semibold text-sky-700 dark:text-sky-300">
+          <span className="font-semibold text-blue-700 dark:text-blue-300">
             {probeEval.fx !== null ? probeEval.fx.toFixed(4) : 'Undefined / Clipped'}
           </span>
         </div>
-        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#0B0F17]">
+        <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums dark:border-slate-800 dark:bg-[#11161F]">
           <span className="text-slate-500 dark:text-slate-400">f&apos;(x): </span>
           <span className="font-semibold text-violet-700 dark:text-violet-300">
             {probeEval.dfx !== null ? probeEval.dfx.toFixed(4) : 'Undefined / Clipped'}

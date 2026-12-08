@@ -75,7 +75,7 @@ export function VerificationCenterView() {
           <button
             type="button"
             onClick={() => exportCsvReport(filteredTests)}
-            className="flex min-h-[40px] items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0F141D] dark:text-slate-200 whitespace-nowrap"
+            className="flex min-h-[40px] items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500/60 dark:border-slate-700 dark:bg-[#151B26] dark:text-slate-200 whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV Report
@@ -83,7 +83,7 @@ export function VerificationCenterView() {
           <button
             type="button"
             onClick={() => setRunCount((c) => c + 1)}
-            className="flex min-h-[40px] items-center gap-2 rounded-md bg-cyan-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 whitespace-nowrap"
+            className="flex min-h-[40px] items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <Play className="h-3.5 w-3.5" />
             Re-Run Test Suite
@@ -94,19 +94,15 @@ export function VerificationCenterView() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard
           label="Suite Status"
-          value={
-            passedCount === totalCount
-              ? `● ${passedCount}/${totalCount} Passed`
-              : `✖ ${passedCount}/${totalCount} Passed`
-          }
+          value={`${passedCount}/${totalCount} Passed`}
           tone={passedCount === totalCount ? 'emerald' : 'rose'}
-          detail="Live computed results (zero simulated pass flags)"
+          detail="Live computed results"
         />
         <MetricCard
           label="Execution Time"
           value={totalMs.toFixed(1)}
           unit="ms"
-          tone="cyan"
+          tone="blue"
           detail={`Live Suite Run #${runCount}`}
         />
         <MetricCard
@@ -118,13 +114,13 @@ export function VerificationCenterView() {
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#0F141D]">
+      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Filter tests by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="min-h-[40px] rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+            className="min-h-[40px] rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -133,7 +129,7 @@ export function VerificationCenterView() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#07090E]">
+          <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#0D1117]">
             {(['all', 'pass', 'fail'] as const).map((s) => (
               <button
                 key={s}
@@ -141,7 +137,7 @@ export function VerificationCenterView() {
                 onClick={() => setStatusFilter(s)}
                 className={`min-h-[32px] rounded px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
                   statusFilter === s
-                    ? 'bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
+                    ? 'bg-blue-700 text-white dark:bg-blue-500/20 dark:text-blue-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 }`}
               >
@@ -158,15 +154,15 @@ export function VerificationCenterView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter tests by ID or topic..."
-            className="min-h-[40px] w-full rounded-md border border-slate-300 bg-slate-50 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+            className="min-h-[40px] w-full rounded-md border border-slate-300 bg-slate-50 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
           />
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+            <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3 font-medium">ID</th>
                 <th className="px-4 py-3 font-medium">Verification Scenario</th>
@@ -199,7 +195,7 @@ export function VerificationCenterView() {
                       {t.actualOutput}
                     </td>
                     <td className="px-4 py-3 font-mono whitespace-nowrap">
-                      <span className={t.passed ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}>
+                      <span className={t.passed ? 'text-teal-700 dark:text-teal-400' : 'text-red-700 dark:text-red-400'}>
                         {t.passed ? 'PASS' : 'FAIL'}
                       </span>
                     </td>

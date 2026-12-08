@@ -9,6 +9,7 @@ import {
   findCriticalPoints2DDetailed,
   scanGridConvexity2D,
 } from '../core/mathematics';
+import { useTheme } from '../core/themeContext';
 
 const HESSIAN_PRESETS = [
   { label: 'x² + y² (Convex Bowl)', expr: 'x**2 + y**2', x: 0, y: 0 },
@@ -23,6 +24,8 @@ const fmtNum = (val: number, digits = 3) =>
   Number.isFinite(val) ? val.toFixed(digits) : 'Undefined';
 
 export function HessianAnalyzerView() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [exprInput, setExprInput] = useState('x**2 - y**2');
   const [evalX, setEvalX] = useState(0);
   const [evalY, setEvalY] = useState(0);
@@ -96,19 +99,18 @@ export function HessianAnalyzerView() {
           type: 'scatter',
           mode: 'markers',
           name: `Eval (${evalX.toFixed(2)}, ${evalY.toFixed(2)})`,
-          marker: { size: 10, color: '#F59E0B', line: { color: '#07090E', width: 2 } },
+          marker: { size: 10, color: '#D97706', line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 2 } },
         },
       ],
       layout: {
         title: {
           text: 'Minimum Hessian Eigenvalue λ_min(x, y) Across Domain',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'x' } },
         yaxis: { title: { text: 'y' } },
       },
     };
-  }, [gridConvexity, evalX, evalY]);
+  }, [gridConvexity, evalX, evalY, isDark]);
 
   const quadraticTaylorSpec = useMemo((): {
     data: Plotly.Data[];
@@ -125,7 +127,7 @@ export function HessianAnalyzerView() {
         layout: {
           title: {
             text: `2nd-Order Taylor Model Undefined at (${evalX.toFixed(2)}, ${evalY.toFixed(2)})`,
-            font: { size: 13, color: '#F59E0B' },
+            font: { size: 13, color: '#D97706' },
           },
         },
       };
@@ -170,18 +172,17 @@ export function HessianAnalyzerView() {
       layout: {
         title: {
           text: `Local 2nd-Order Taylor Quadratic Model at (${evalX.toFixed(2)}, ${evalY.toFixed(2)})`,
-          font: { size: 13, color: '#E2E8F0' },
         },
         margin: { t: 40, r: 10, b: 10, l: 10 },
         scene: {
-          xaxis: { title: { text: 'x' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          yaxis: { title: { text: 'y' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          zaxis: { title: { text: 'Q(x, y)' }, gridcolor: '#1E293B', color: '#94A3B8' },
-          bgcolor: '#0B0F17',
+          xaxis: { title: { text: 'x' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+          yaxis: { title: { text: 'y' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+          zaxis: { title: { text: 'Q(x, y)' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+          bgcolor: isDark ? '#11161F' : '#F8FAFC',
         },
       },
     };
-  }, [analysisState.data, hessianResult, evalX, evalY]);
+  }, [analysisState.data, hessianResult, evalX, evalY, isDark]);
 
   const conditionNumber = useMemo(() => {
     if (!hessianResult) return null;
@@ -199,7 +200,7 @@ export function HessianAnalyzerView() {
     if (!gridConvexity) return { label: '—', tone: 'default' as const };
     const gc = gridConvexity.globalClassification;
     if (gc === 'Strictly Convex on Grid' || gc === 'Convex on Grid') {
-      return { label: '● Convex on Grid', tone: 'emerald' as const };
+      return { label: '● Convex on Grid', tone: 'teal' as const };
     }
     if (gc === 'Strictly Concave on Grid' || gc === 'Concave on Grid') {
       return { label: '▲ Concave on Grid', tone: 'amber' as const };
@@ -218,7 +219,7 @@ export function HessianAnalyzerView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Configuration */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -238,7 +239,7 @@ export function HessianAnalyzerView() {
                 setSeedResolution(7);
                 setRelTolExp(-9);
               }}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -255,10 +256,10 @@ export function HessianAnalyzerView() {
                   setEvalX(p.x);
                   setEvalY(p.y);
                 }}
-                className={`min-h-[38px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                className={`min-h-[38px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   exprInput === p.expr
-                    ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                    ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                 }`}
               >
                 {p.label}
@@ -276,7 +277,7 @@ export function HessianAnalyzerView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -291,7 +292,7 @@ export function HessianAnalyzerView() {
                   step="0.25"
                   value={evalX}
                   onChange={(e) => setEvalX(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
               <div>
@@ -304,7 +305,7 @@ export function HessianAnalyzerView() {
                   step="0.25"
                   value={evalY}
                   onChange={(e) => setEvalY(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
             </div>
@@ -314,7 +315,7 @@ export function HessianAnalyzerView() {
                 <label htmlFor="hess-bound" className="font-medium text-slate-700 dark:text-slate-300">
                   Grid Scan Radius [-R, R]²
                 </label>
-                <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">R = {scanBound}</span>
+                <span className="font-mono text-blue-700 dark:text-blue-400 tabular-nums">R = {scanBound}</span>
               </div>
               <input
                 id="hess-bound"
@@ -324,7 +325,7 @@ export function HessianAnalyzerView() {
                 step={0.5}
                 value={scanBound}
                 onChange={(e) => setScanBound(Number(e.target.value))}
-                className="mt-1.5 w-full accent-cyan-600 dark:accent-cyan-500"
+                className="mt-1.5 w-full accent-blue-600 dark:accent-blue-500"
               />
             </div>
 
@@ -334,7 +335,7 @@ export function HessianAnalyzerView() {
                   <label htmlFor="hess-seeds" className="font-medium text-slate-700 dark:text-slate-300">
                     Newton Seeds
                   </label>
-                  <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono text-blue-700 dark:text-blue-400 tabular-nums">
                     {seedResolution}×{seedResolution}
                   </span>
                 </div>
@@ -346,7 +347,7 @@ export function HessianAnalyzerView() {
                   step={2}
                   value={seedResolution}
                   onChange={(e) => setSeedResolution(Number(e.target.value))}
-                  className="mt-1.5 w-full accent-cyan-600 dark:accent-cyan-500"
+                  className="mt-1.5 w-full accent-blue-600 dark:accent-blue-500"
                 />
               </div>
               <div>
@@ -357,7 +358,7 @@ export function HessianAnalyzerView() {
                   id="hess-tol"
                   value={relTolExp}
                   onChange={(e) => setRelTolExp(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   <option value={-6}>10⁻⁶ (Coarse)</option>
                   <option value={-9}>10⁻⁹ (Standard)</option>
@@ -370,18 +371,18 @@ export function HessianAnalyzerView() {
 
         {/* Symbolic & Numeric Hessian Matrices */}
         {analysisState.data && hessianResult && (
-          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Symbolic &amp; Evaluated Hessian
             </h3>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <div className="text-xs text-slate-600 dark:text-slate-400">Symbolic H(x, y)</div>
               <MathTex
                 block
                 tex={`H(x, y) = \\begin{bmatrix} ${analysisState.data.d2fDx2Latex} & ${analysisState.data.d2fDxDyLatex} \\\\ ${analysisState.data.d2fDxDyLatex} & ${analysisState.data.d2fDy2Latex} \\end{bmatrix}`}
               />
             </div>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <div className="text-xs text-slate-600 dark:text-slate-400">
                 Numeric H({evalX.toFixed(2)}, {evalY.toFixed(2)})
               </div>
@@ -410,14 +411,14 @@ export function HessianAnalyzerView() {
                     </span>
                   )}
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600 space-y-1 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400">
+              <div className="rounded border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600 space-y-1 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400">
                 <div>
                   <span className="font-semibold text-amber-700 dark:text-amber-300">Higher-Order Caveat:</span> When{' '}
                   <span className="font-mono">det(H) = 0</span> or <span className="font-mono">H = 0</span> (e.g.{' '}
                   <span className="font-mono">x⁴ + y⁴</span> at (0,0)), eigenvalues alone are inconclusive—higher-order terms decide extremum vs saddle.
                 </div>
                 <div>
-                  <span className="font-semibold text-cyan-700 dark:text-cyan-300">Evidence vs Proof:</span> A positive-semidefinite Hessian throughout a convex domain is sufficient for convexity under C² differentiability, whereas a finite grid sample only provides empirical evidence.
+                  <span className="font-semibold text-blue-700 dark:text-blue-400">Evidence vs Proof:</span> A positive-semidefinite Hessian throughout a convex domain is sufficient for convexity under C² differentiability, whereas a finite grid sample only provides empirical evidence.
                 </div>
               </div>
             </div>
@@ -443,7 +444,7 @@ export function HessianAnalyzerView() {
                 detail={hessianResult.classification}
                 tone={
                   hessianResult.definiteness === 'Positive Definite'
-                    ? 'emerald'
+                    ? 'teal'
                     : hessianResult.definiteness === 'Indefinite (Saddle)'
                     ? 'amber'
                     : hessianResult.definiteness === 'Negative Definite' ||
@@ -460,7 +461,7 @@ export function HessianAnalyzerView() {
                     : 'Undefined'
                 }
                 detail={`det = ${fmtNum(hessianResult.determinant)} · tr = ${fmtNum(hessianResult.trace)}`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Grid Convexity (Empirical)"
@@ -490,7 +491,7 @@ export function HessianAnalyzerView() {
               className={`rounded-lg border px-4 py-3 text-xs ${
                 gridConvexity.invalidCount > 0
                   ? 'border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/20 dark:text-amber-200'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-300'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-300'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -518,7 +519,7 @@ export function HessianAnalyzerView() {
             </div>
 
             {/* Detected Critical Points Table */}
-            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <div>
                   <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -536,7 +537,7 @@ export function HessianAnalyzerView() {
                   <button
                     type="button"
                     onClick={() => setShowDiagnostics((v) => !v)}
-                    className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] text-cyan-700 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-cyan-300"
+                    className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] text-blue-700 hover:border-blue-500/60 dark:border-slate-700 dark:bg-[#11161F] dark:text-blue-400"
                   >
                     {showDiagnostics ? 'Hide Seed Log' : 'Seed Diagnostics'}
                   </button>
@@ -549,7 +550,7 @@ export function HessianAnalyzerView() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-mono text-xs tabular-nums">
-                    <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                    <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                       <tr>
                         <th className="px-4 py-2.5 font-medium">(x*, y*)</th>
                         <th className="px-4 py-2.5 font-medium">f(x*, y*)</th>
@@ -571,7 +572,7 @@ export function HessianAnalyzerView() {
                             {fmtNum(pt.hessian.eigenvalues[0], 2)}, {fmtNum(pt.hessian.eigenvalues[1], 2)}
                           </td>
                           <td className="px-4 py-2.5">{pt.hessian.definiteness}</td>
-                          <td className="px-4 py-2.5 text-cyan-700 dark:text-cyan-300">
+                          <td className="px-4 py-2.5 text-blue-700 dark:text-blue-400">
                             {pt.hessian.classification}
                           </td>
                           <td className="px-4 py-2.5 text-[11px] text-slate-600 dark:text-slate-400">
@@ -584,7 +585,7 @@ export function HessianAnalyzerView() {
                                 setEvalX(Number(pt.x.toFixed(3)));
                                 setEvalY(Number(pt.y.toFixed(3)));
                               }}
-                              className="text-cyan-700 hover:text-cyan-600 underline dark:text-cyan-400 dark:hover:text-cyan-300"
+                              className="text-blue-700 hover:text-blue-600 underline dark:text-blue-400 dark:hover:text-blue-300"
                             >
                               Inspect Point
                             </button>
@@ -597,7 +598,7 @@ export function HessianAnalyzerView() {
               )}
 
               {showDiagnostics && criticalSearch && (
-                <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#11161F]">
                   <div className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Starting Seed Diagnostics (showing up to 25 seeds)
                   </div>
@@ -624,7 +625,7 @@ export function HessianAnalyzerView() {
                             </td>
                             <td
                               className={`py-1.5 pr-3 ${
-                                c.converged ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                                c.converged ? 'text-teal-700 dark:text-teal-400' : 'text-amber-700 dark:text-amber-400'
                               }`}
                             >
                               {c.converged ? 'Converged' : 'Did not converge'}

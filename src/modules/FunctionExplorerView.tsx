@@ -9,6 +9,7 @@ import {
   analyzeHessian2D,
   findStationaryPoints1D,
 } from '../core/mathematics';
+import { useTheme } from '../core/themeContext';
 
 const FUNCTION_PRESETS = [
   { label: 'x**2', expr: 'x**2', desc: 'Convex parabola' },
@@ -21,6 +22,8 @@ const FUNCTION_PRESETS = [
 ];
 
 export function FunctionExplorerView() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [exprInput, setExprInput] = useState('x**3 - 4*x');
   const [domainBound, setDomainBound] = useState(4);
   const [probeX, setProbeX] = useState(1.0);
@@ -98,7 +101,7 @@ export function FunctionExplorerView() {
           type: 'scatter',
           mode: 'lines',
           name: 'f(x)',
-          line: { color: '#38BDF8', width: 2.5 },
+          line: { color: '#2563EB', width: 2.5 },
         },
       ];
 
@@ -109,7 +112,7 @@ export function FunctionExplorerView() {
           type: 'scatter',
           mode: 'lines',
           name: "f'(x)",
-          line: { color: '#A78BFA', width: 1.75, dash: 'dash' },
+          line: { color: '#7C3AED', width: 1.75, dash: 'dash' },
         });
       }
 
@@ -123,7 +126,7 @@ export function FunctionExplorerView() {
           type: 'scatter',
           mode: 'lines',
           name: `Tangent at x=${probeX.toFixed(2)}`,
-          line: { color: '#F59E0B', width: 2 },
+          line: { color: '#D97706', width: 2 },
         });
         traces.push({
           x: [probeX],
@@ -131,7 +134,7 @@ export function FunctionExplorerView() {
           type: 'scatter',
           mode: 'markers',
           name: 'Probe Point',
-          marker: { color: '#F59E0B', size: 10, line: { color: '#07090E', width: 1.5 } },
+          marker: { color: '#D97706', size: 10, line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 } },
         });
       }
 
@@ -149,12 +152,12 @@ export function FunctionExplorerView() {
             symbol: 'diamond',
             color: stationary1D.map((s) =>
               s.classification.startsWith('Local Minimum')
-                ? '#10B981'
+                ? '#0D9488'
                 : s.classification.startsWith('Local Maximum')
-                ? '#F43F5E'
-                : '#EAB308'
+                ? '#E11D48'
+                : '#D97706'
             ),
-            line: { color: '#07090E', width: 1.5 },
+            line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 },
           },
         });
       }
@@ -164,7 +167,6 @@ export function FunctionExplorerView() {
         layout: {
           title: {
             text: `Function & Derivative Visualization on [${-domainBound}, ${domainBound}]`,
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'x' } },
           yaxis: { title: { text: 'Value' } },
@@ -217,14 +219,13 @@ export function FunctionExplorerView() {
         layout: {
           title: {
             text: '3D Surface Preview f(x, y)',
-            font: { size: 13, color: '#E2E8F0' },
           },
           margin: { t: 40, r: 10, b: 10, l: 10 },
           scene: {
-            xaxis: { title: { text: 'x' }, gridcolor: '#1E293B', color: '#94A3B8' },
-            yaxis: { title: { text: 'y' }, gridcolor: '#1E293B', color: '#94A3B8' },
-            zaxis: { title: { text: 'f(x, y)' }, gridcolor: '#1E293B', color: '#94A3B8' },
-            bgcolor: '#0B0F17',
+            xaxis: { title: { text: 'x' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+            yaxis: { title: { text: 'y' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+            zaxis: { title: { text: 'f(x, y)' }, gridcolor: isDark ? '#1E293B' : '#E2E8F0', color: isDark ? '#94A3B8' : '#475569' },
+            bgcolor: isDark ? '#11161F' : '#F8FAFC',
           },
         },
       };
@@ -246,7 +247,7 @@ export function FunctionExplorerView() {
         type: 'scatter',
         mode: 'markers',
         name: `Probe (${probeX.toFixed(2)}, ${probeY.toFixed(2)})`,
-        marker: { size: 10, color: '#F59E0B', line: { color: '#07090E', width: 1.5 } },
+        marker: { size: 10, color: '#D97706', line: { color: isDark ? '#0D1117' : '#FFFFFF', width: 1.5 } },
       },
     ];
 
@@ -258,8 +259,8 @@ export function FunctionExplorerView() {
         type: 'scatter',
         mode: 'lines+markers',
         name: 'Descent Direction (-∇f)',
-        line: { color: '#06B6D4', width: 2.5 },
-        marker: { size: [4, 8], color: '#06B6D4' },
+        line: { color: '#2563EB', width: 2.5 },
+        marker: { size: [4, 8], color: '#2563EB' },
       });
     }
 
@@ -268,23 +269,22 @@ export function FunctionExplorerView() {
       layout: {
         title: {
           text: '2D Contour Map & Steepest Descent Vector',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'x' } },
         yaxis: { title: { text: 'y' } },
       },
     };
-  }, [analysisState.data, domainBound, probeX, probeY, showDerivativeCurve, showTangentLine, plotMode2D, probeStats, stationary1D]);
+  }, [analysisState.data, domainBound, probeX, probeY, showDerivativeCurve, showTangentLine, plotMode2D, probeStats, stationary1D, isDark]);
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Controls */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                Module 1 · Function Explorer
+                Function Explorer
               </h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Inspect symbolic derivatives, tangent slopes, stationary points, and local curvature safely via AST parsing.
@@ -301,7 +301,7 @@ export function FunctionExplorerView() {
                 setShowTangentLine(true);
                 setPlotMode2D('contour');
               }}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -321,8 +321,8 @@ export function FunctionExplorerView() {
                   title={p.desc}
                   className={`min-h-[38px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
                     exprInput === p.expr
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                   }`}
                 >
                   {p.label}
@@ -342,7 +342,7 @@ export function FunctionExplorerView() {
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
                 placeholder="e.g. x**3 - 4*x"
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -351,7 +351,7 @@ export function FunctionExplorerView() {
                 <label htmlFor="m1-domain" className="font-medium text-slate-700 dark:text-slate-300">
                   Plot Domain [-R, R]
                 </label>
-                <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">R = {domainBound}</span>
+                <span className="font-mono text-blue-700 dark:text-blue-400 tabular-nums">R = {domainBound}</span>
               </div>
               <input
                 id="m1-domain"
@@ -366,7 +366,7 @@ export function FunctionExplorerView() {
                   setProbeX((px) => Math.max(-val, Math.min(val, px)));
                   setProbeY((py) => Math.max(-val, Math.min(val, py)));
                 }}
-                className="mt-1.5 w-full accent-cyan-600 dark:accent-cyan-500"
+                className="mt-1.5 w-full accent-blue-600 dark:accent-blue-500"
               />
             </div>
 
@@ -421,7 +421,7 @@ export function FunctionExplorerView() {
                     type="checkbox"
                     checked={showDerivativeCurve}
                     onChange={(e) => setShowDerivativeCurve(e.target.checked)}
-                    className="accent-cyan-500"
+                    className="accent-blue-600"
                   />
                   Show f&apos;(x) curve
                 </label>
@@ -430,19 +430,19 @@ export function FunctionExplorerView() {
                     type="checkbox"
                     checked={showTangentLine}
                     onChange={(e) => setShowTangentLine(e.target.checked)}
-                    className="accent-amber-500"
+                    className="accent-amber-600"
                   />
                   Show tangent line
                 </label>
               </div>
             ) : (
-              <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-[#11161F]">
                 <button
                   type="button"
                   onClick={() => setPlotMode2D('contour')}
                   className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                     plotMode2D === 'contour'
-                      ? 'bg-cyan-600/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300'
+                      ? 'bg-blue-600/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -453,7 +453,7 @@ export function FunctionExplorerView() {
                   onClick={() => setPlotMode2D('surface')}
                   className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors ${
                     plotMode2D === 'surface'
-                      ? 'bg-cyan-600/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300'
+                      ? 'bg-blue-600/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -466,11 +466,11 @@ export function FunctionExplorerView() {
 
         {/* Symbolic Expressions */}
         {analysisState.data && (
-          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Symbolic Calculus
             </h3>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <div className="text-xs text-slate-600 dark:text-slate-400">Function</div>
               <MathTex
                 block
@@ -483,13 +483,13 @@ export function FunctionExplorerView() {
             </div>
 
             {analysisState.data.dimension === 1 ? (
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                 <div className="text-xs text-slate-600 dark:text-slate-400">Symbolic Derivatives</div>
                 <MathTex block tex={`f'(x) = ${analysisState.data.dfDxLatex}`} />
                 <MathTex block tex={`f''(x) = ${analysisState.data.d2fDx2Latex}`} />
               </div>
             ) : (
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+              <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
                 <div className="text-xs text-slate-600 dark:text-slate-400">Gradient & Hessian</div>
                 <MathTex
                   block
@@ -522,7 +522,7 @@ export function FunctionExplorerView() {
                   label="Probe f(x)"
                   value={Number.isFinite(probeStats.fx) ? probeStats.fx.toFixed(4) : 'Undefined'}
                   detail={`at x = ${probeX.toFixed(2)}`}
-                  tone="cyan"
+                  tone="blue"
                 />
                 <MetricCard
                   label="Slope f'(x)"
@@ -555,7 +555,7 @@ export function FunctionExplorerView() {
                       ? `${stationary1D.filter((s) => s.classification.startsWith('Local Minimum')).length} min · ${stationary1D.filter((s) => s.classification.startsWith('Local Maximum')).length} max`
                       : 'None found in interval'
                   }
-                  tone="emerald"
+                  tone="teal"
                 />
               </div>
             ) : (
@@ -564,7 +564,7 @@ export function FunctionExplorerView() {
                   label="Probe f(x, y)"
                   value={Number.isFinite(probeStats.fxy) ? probeStats.fxy.toFixed(4) : 'Undefined'}
                   detail={`at (${probeX.toFixed(2)}, ${probeY.toFixed(2)})`}
-                  tone="cyan"
+                  tone="blue"
                 />
                 <MetricCard
                   label="Gradient Vector"
@@ -590,7 +590,7 @@ export function FunctionExplorerView() {
                   detail={probeStats.hessian.classification}
                   tone={
                     probeStats.hessian.definiteness === 'Positive Definite'
-                      ? 'emerald'
+                      ? 'teal'
                       : probeStats.hessian.definiteness === 'Indefinite (Saddle)'
                       ? 'amber'
                       : probeStats.hessian.definiteness === 'Undefined / Out of Domain'
@@ -613,7 +613,7 @@ export function FunctionExplorerView() {
             )}
 
             {probeStats.dim === 1 && (
-              <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                   <div>
                     <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -635,7 +635,7 @@ export function FunctionExplorerView() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left font-mono text-xs tabular-nums">
-                      <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                      <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                         <tr>
                           <th className="px-4 py-2.5 font-medium">x* (approx)</th>
                           <th className="px-4 py-2.5 font-medium">f(x*)</th>
@@ -654,7 +654,7 @@ export function FunctionExplorerView() {
                               <span
                                 className={
                                   pt.classification.startsWith('Local Minimum')
-                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    ? 'text-teal-700 dark:text-teal-400'
                                     : pt.classification.startsWith('Local Maximum')
                                     ? 'text-rose-700 dark:text-rose-400'
                                     : 'text-amber-700 dark:text-amber-400'
@@ -667,7 +667,7 @@ export function FunctionExplorerView() {
                               <button
                                 type="button"
                                 onClick={() => setProbeX(Number(pt.x.toFixed(2)))}
-                                className="text-cyan-700 hover:text-cyan-600 underline dark:text-cyan-400 dark:hover:text-cyan-300"
+                                className="text-blue-700 hover:text-blue-600 underline dark:text-blue-400 dark:hover:text-blue-300"
                               >
                                 Move Probe
                               </button>

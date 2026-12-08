@@ -173,14 +173,11 @@ export function CasPrecisionLabView() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-cyan-700 dark:text-cyan-400">
-              SYMBOLIC CAS · ARBITRARY PRECISION · N-D ALGEBRA
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              CAS, INTEGRALS, ODEs &amp; 64-DIGIT PRECISION LAB
+            <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+              CAS, Integrals, ODEs &amp; 64-Digit Precision Lab
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Symbolic antiderivatives &amp; definite quadrature, L&apos;Hôpital limits, RK4 vs. Euler ODE solver, exact Fractions, 64-digit BigNumber arithmetic, and n-D linear algebra.
@@ -199,10 +196,10 @@ export function CasPrecisionLabView() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-[38px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   tab === id
-                    ? 'border-cyan-500/60 bg-cyan-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                    ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-600 dark:bg-blue-600 dark:text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                 }`}
               >
                 {label}
@@ -215,7 +212,7 @@ export function CasPrecisionLabView() {
       {/* TAB 1: INTEGRALS */}
       {tab === 'integrals' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Symbolic &amp; Definite Integral Setup
             </h3>
@@ -231,8 +228,8 @@ export function CasPrecisionLabView() {
                   }}
                   className={`min-h-[34px] truncate rounded border px-2 py-1 text-left font-mono text-[11px] ${
                     intExpr === p.expr
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                   }`}
                 >
                   {p.label}
@@ -248,7 +245,7 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={intExpr}
                 onChange={(e) => setIntExpr(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -262,7 +259,7 @@ export function CasPrecisionLabView() {
                   step="0.25"
                   value={intA}
                   onChange={(e) => setIntA(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
               <div>
@@ -275,11 +272,11 @@ export function CasPrecisionLabView() {
                   step="0.25"
                   value={intB}
                   onChange={(e) => setIntB(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400">
               <div className="font-semibold text-slate-800 dark:text-slate-200">Method:</div>
               <div className="mt-0.5">{integralRes.methodUsed}</div>
             </div>
@@ -300,7 +297,7 @@ export function CasPrecisionLabView() {
                     ? "Verified: d/dx[F(x)] = f(x)"
                     : 'Evaluated via quadrature'
                 }
-                tone={integralRes.hasClosedForm ? 'emerald' : 'amber'}
+                tone={integralRes.hasClosedForm ? 'teal' : 'amber'}
               />
               <MetricCard
                 label="Exact FTC ∫ f(x) dx"
@@ -310,7 +307,7 @@ export function CasPrecisionLabView() {
                     : 'Quadrature'
                 }
                 detail={`Interval [${intA}, ${intB}]`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Composite Simpson (n=400)"
@@ -324,7 +321,7 @@ export function CasPrecisionLabView() {
             </div>
 
             {integralRes.antiderivativeLatex && (
-              <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                 <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   Symbolic Indefinite Integral
                 </div>
@@ -334,7 +331,7 @@ export function CasPrecisionLabView() {
               </div>
             )}
 
-            <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="h-[320px] w-full min-w-0 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#151B26]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={integralPlotData} margin={{ top: 10, right: 16, left: 4, bottom: 8 }}>
                   <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
@@ -347,16 +344,16 @@ export function CasPrecisionLabView() {
                     type="monotone"
                     dataKey="shaded"
                     name={`Signed Area [${intA}, ${intB}]`}
-                    stroke="#06B6D4"
-                    fill="#06B6D4"
-                    fillOpacity={0.28}
+                    stroke="#2563EB"
+                    fill="#2563EB"
+                    fillOpacity={0.22}
                     isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
                     dataKey="fx"
                     name="f(x)"
-                    stroke={isDark ? '#38BDF8' : '#0284C7'}
+                    stroke={isDark ? '#60A5FA' : '#1D4ED8'}
                     strokeWidth={2}
                     dot={false}
                     isAnimationActive={false}
@@ -371,7 +368,7 @@ export function CasPrecisionLabView() {
       {/* TAB 2: LIMITS & L'HOPITAL */}
       {tab === 'limits' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Algebraic &amp; L&apos;Hôpital Limit Solver
             </h3>
@@ -386,8 +383,8 @@ export function CasPrecisionLabView() {
                   }}
                   className={`min-h-[34px] rounded border px-2.5 py-1 text-left font-mono text-xs ${
                     limExpr === p.expr && limTarget === p.target
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                   }`}
                 >
                   {p.label}
@@ -403,7 +400,7 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={limExpr}
                 onChange={(e) => setLimExpr(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             <div>
@@ -415,18 +412,18 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={limTarget}
                 onChange={(e) => setLimTarget(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
           </div>
 
           <div className="space-y-4 xl:col-span-8">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <MetricCard label="Limit Value" value={limitRes.limitValue} tone="cyan" />
+              <MetricCard label="Limit Value" value={limitRes.limitValue} tone="blue" />
               <MetricCard
                 label="Limit Status"
                 value={limitRes.status}
-                tone={limitRes.status === 'Exists (Finite)' ? 'emerald' : 'amber'}
+                tone={limitRes.status === 'Exists (Finite)' ? 'teal' : 'amber'}
               />
               <MetricCard
                 label="Target x →"
@@ -436,13 +433,13 @@ export function CasPrecisionLabView() {
             </div>
 
             {limitRes.lhopitalSteps.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2 dark:border-slate-800 dark:bg-[#151B26]">
                 <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Symbolic L&apos;Hôpital Derivation Trace
                 </h4>
                 <ul className="space-y-1 font-mono text-xs text-slate-700 dark:text-slate-300">
                   {limitRes.lhopitalSteps.map((step, i) => (
-                    <li key={i} className="rounded bg-slate-50 px-2.5 py-1.5 dark:bg-[#0B0F17]">
+                    <li key={i} className="rounded bg-slate-50 px-2.5 py-1.5 dark:bg-[#11161F]">
                       {step}
                     </li>
                   ))}
@@ -452,7 +449,7 @@ export function CasPrecisionLabView() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {limitRes.leftProbes.length > 0 && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                   <div className="mb-2 font-display text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Left Approach (x → {limitRes.targetLabel}⁻)
                   </div>
@@ -460,7 +457,7 @@ export function CasPrecisionLabView() {
                     {limitRes.leftProbes.map((p, idx) => (
                       <div key={idx} className="flex justify-between border-b border-slate-100 py-1 dark:border-slate-800/70">
                         <span className="text-slate-500">x = {p.x.toPrecision(7)}</span>
-                        <span className="text-cyan-700 dark:text-cyan-300">
+                        <span className="text-blue-700 dark:text-blue-300">
                           {p.fx !== null ? p.fx.toFixed(6) : 'Undef'}
                         </span>
                       </div>
@@ -469,7 +466,7 @@ export function CasPrecisionLabView() {
                 </div>
               )}
               {limitRes.rightProbes.length > 0 && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                   <div className="mb-2 font-display text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Right Approach (x → {limitRes.targetLabel}⁺)
                   </div>
@@ -477,7 +474,7 @@ export function CasPrecisionLabView() {
                     {limitRes.rightProbes.map((p, idx) => (
                       <div key={idx} className="flex justify-between border-b border-slate-100 py-1 dark:border-slate-800/70">
                         <span className="text-slate-500">x = {p.x.toPrecision(7)}</span>
-                        <span className="text-emerald-700 dark:text-emerald-300">
+                        <span className="text-teal-700 dark:text-teal-300">
                           {p.fx !== null ? p.fx.toFixed(6) : 'Undef'}
                         </span>
                       </div>
@@ -493,7 +490,7 @@ export function CasPrecisionLabView() {
       {/* TAB 3: ODE SOLVER */}
       {tab === 'ode' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 xl:col-span-4 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               First-Order ODE IVP: dy/dx = f(x, y)
             </h3>
@@ -510,8 +507,8 @@ export function CasPrecisionLabView() {
                   }}
                   className={`min-h-[34px] rounded border px-2.5 py-1 text-left font-mono text-xs ${
                     odeRhs === p.rhs
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300'
                   }`}
                 >
                   {p.label}
@@ -527,25 +524,25 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={odeRhs}
                 onChange={(e) => setOdeRhs(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="ode-x0" className="block text-xs text-slate-600 dark:text-slate-400">x₀</label>
-                <input id="ode-x0" type="number" step="0.1" value={odeX0} onChange={(e) => setOdeX0(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                <input id="ode-x0" type="number" step="0.1" value={odeX0} onChange={(e) => setOdeX0(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
               </div>
               <div>
                 <label htmlFor="ode-y0" className="block text-xs text-slate-600 dark:text-slate-400">y(x₀)</label>
-                <input id="ode-y0" type="number" step="0.1" value={odeY0} onChange={(e) => setOdeY0(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                <input id="ode-y0" type="number" step="0.1" value={odeY0} onChange={(e) => setOdeY0(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
               </div>
               <div>
                 <label htmlFor="ode-xend" className="block text-xs text-slate-600 dark:text-slate-400">x_end</label>
-                <input id="ode-xend" type="number" step="0.5" value={odeXEnd} onChange={(e) => setOdeXEnd(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                <input id="ode-xend" type="number" step="0.5" value={odeXEnd} onChange={(e) => setOdeXEnd(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
               </div>
               <div>
                 <label htmlFor="ode-steps" className="block text-xs text-slate-600 dark:text-slate-400">Steps N</label>
-                <input id="ode-steps" type="number" min={10} max={300} value={odeSteps} onChange={(e) => setOdeSteps(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                <input id="ode-steps" type="number" min={10} max={300} value={odeSteps} onChange={(e) => setOdeSteps(Number(e.target.value))} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
               </div>
             </div>
           </div>
@@ -556,7 +553,7 @@ export function CasPrecisionLabView() {
                 label="RK4 y(x_end)"
                 value={Number.isFinite(odeRes.finalY_RK4) ? odeRes.finalY_RK4.toFixed(6) : 'Error'}
                 detail="4th-order Runge-Kutta"
-                tone="emerald"
+                tone="teal"
               />
               <MetricCard
                 label="Euler y(x_end)"
@@ -580,7 +577,7 @@ export function CasPrecisionLabView() {
                 ✖ {odeRes.error}
               </div>
             ) : (
-              <div className="h-[340px] w-full min-w-0 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="h-[340px] w-full min-w-0 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#151B26]">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={odeRes.points} margin={{ top: 10, right: 16, left: 4, bottom: 8 }}>
                     <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
@@ -588,8 +585,8 @@ export function CasPrecisionLabView() {
                     <YAxis stroke={axisStroke} tick={{ fill: tickColor, fontSize: 11 }} width={48} />
                     <Tooltip />
                     <Legend />
-                    <Line type="monotone" dataKey="yRk4" name="RK4 (O(h⁴))" stroke="#10B981" strokeWidth={2.5} dot={false} isAnimationActive={false} />
-                    <Line type="monotone" dataKey="yEuler" name="Euler (O(h))" stroke="#F59E0B" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="yRk4" name="RK4 (O(h⁴))" stroke="#0D9488" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="yEuler" name="Euler (O(h))" stroke="#D97706" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -602,7 +599,7 @@ export function CasPrecisionLabView() {
       {tab === 'precision_nd' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* 64-Digit BigNumber & Fraction Evaluator */}
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               64-Digit BigNumber &amp; Exact Rational Engine
             </h3>
@@ -615,7 +612,7 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={precExpr}
                 onChange={(e) => setPrecExpr(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             <div>
@@ -627,19 +624,19 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={precScopeText}
                 onChange={(e) => setPrecScopeText(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
-            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#11161F]">
               <div>
                 <span className="text-slate-500">Exact Fraction p/q: </span>
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="font-semibold text-teal-700 dark:text-teal-400">
                   {precRes.exactFractionStr ?? 'Irrational / Non-rational expression'}
                 </span>
               </div>
               <div className="break-all">
                 <span className="text-slate-500">BigNumber (40+ digits): </span>
-                <span className="font-semibold text-cyan-700 dark:text-cyan-300">{precRes.bigNumberStr}</span>
+                <span className="font-semibold text-blue-700 dark:text-blue-300">{precRes.bigNumberStr}</span>
               </div>
               <div>
                 <span className="text-slate-500">IEEE-754 float64: </span>
@@ -661,27 +658,27 @@ export function CasPrecisionLabView() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs text-slate-600 dark:text-slate-400">Matrix A (rows by newline)</label>
-                  <textarea rows={3} value={matrixText} onChange={(e) => setMatrixText(e.target.value)} className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                  <textarea rows={3} value={matrixText} onChange={(e) => setMatrixText(e.target.value)} className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
                 </div>
                 <div>
                   <label className="block text-xs text-slate-600 dark:text-slate-400">Vector b (comma-separated)</label>
-                  <input type="text" value={rhsText} onChange={(e) => setRhsText(e.target.value)} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100" />
+                  <input type="text" value={rhsText} onChange={(e) => setRhsText(e.target.value)} className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100" />
                 </div>
               </div>
               {linearRes.error ? (
                 <div className="text-xs text-rose-600">{linearRes.error}</div>
               ) : (
-                <div className="rounded border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="rounded border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#11161F]">
                   <div>Exact Rational x: [{linearRes.solutionRational?.join(', ') ?? 'N/A'}]</div>
                   <div className="mt-1">Float64 x: [{linearRes.solutionFloat.map((v) => v.toFixed(6)).join(', ')}]</div>
-                  <div className="mt-1 text-emerald-700 dark:text-emerald-400">||Ax − b||∞ = {linearRes.maxResidual.toExponential(2)}</div>
+                  <div className="mt-1 text-teal-700 dark:text-teal-400">||Ax − b||∞ = {linearRes.maxResidual.toExponential(2)}</div>
                 </div>
               )}
             </div>
           </div>
 
           {/* n-Dimensional Gradient & Hessian Eigenvalues */}
-          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               n-Dimensional Gradient, Hessian &amp; Jacobi Eigenvalues
             </h3>
@@ -694,7 +691,7 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={ndExpr}
                 onChange={(e) => setNdExpr(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             <div>
@@ -706,17 +703,17 @@ export function CasPrecisionLabView() {
                 type="text"
                 value={ndPointText}
                 onChange={(e) => setNdPointText(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
             {ndRes.error ? (
               <div className="text-xs text-rose-600">{ndRes.error}</div>
             ) : (
-              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#0B0F17]">
-                <div>f(x) = <span className="font-semibold text-cyan-700 dark:text-cyan-300">{ndRes.value.toFixed(6)}</span></div>
+              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-800 dark:bg-[#11161F]">
+                <div>f(x) = <span className="font-semibold text-blue-700 dark:text-blue-300">{ndRes.value.toFixed(6)}</span></div>
                 <div>∇f(x) = [{ndRes.gradient.map((g) => g.toFixed(5)).join(', ')}] (‖∇f‖ = {ndRes.gradNorm.toExponential(3)})</div>
                 <div>Jacobi Eigenvalues(H) = [{ndRes.eigenvalues.map((e) => e.toFixed(5)).join(', ')}]</div>
-                <div className="font-sans font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="font-sans font-semibold text-teal-700 dark:text-teal-400">
                   {ndRes.definiteness}
                 </div>
                 <div className="overflow-x-auto pt-1">

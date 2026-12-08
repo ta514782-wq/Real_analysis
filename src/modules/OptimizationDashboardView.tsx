@@ -30,10 +30,10 @@ const BENCH_PRESETS = [
 ];
 
 const ALGOS: { id: OptimizerAlgorithm; name: string; color: string }[] = [
-  { id: 'gd', name: 'Batch GD', color: '#06B6D4' },
-  { id: 'momentum', name: 'Momentum', color: '#F59E0B' },
-  { id: 'rmsprop', name: 'RMSProp', color: '#A78BFA' },
-  { id: 'adam', name: 'Adam', color: '#10B981' },
+  { id: 'gd', name: 'Batch GD', color: '#2563EB' },
+  { id: 'momentum', name: 'Momentum', color: '#D97706' },
+  { id: 'rmsprop', name: 'RMSProp', color: '#7C3AED' },
+  { id: 'adam', name: 'Adam', color: '#0D9488' },
 ];
 
 const OPTIMIZATION_TOOLS: {
@@ -152,7 +152,7 @@ export function OptimizationDashboardView({
       layout: {
         title: {
           text: `1. Objective |f(Xₙ)| vs Iterations (${activePreset.displayExpr})`,
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'Iteration n' } },
         yaxis: { title: { text: '|f(Xₙ)| (log)' }, type: 'log' },
@@ -176,7 +176,7 @@ export function OptimizationDashboardView({
       layout: {
         title: {
           text: '2. Gradient Norm ‖∇f(Xₙ)‖ vs Iterations (Log)',
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'Iteration n' } },
         yaxis: { title: { text: '‖∇f(Xₙ)‖' }, type: 'log' },
@@ -246,7 +246,7 @@ export function OptimizationDashboardView({
       layout: {
         title: {
           text: `3. 2D Optimization Path on Contour (${activePreset.displayExpr})`,
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'x' }, range: [-bound, bound] },
         yaxis: { title: { text: 'y' }, range: [-bound, bound] },
@@ -268,7 +268,7 @@ export function OptimizationDashboardView({
       layout: {
         title: {
           text: '4. Optimizer Performance Comparison (Iterations to Stop)',
-          font: { size: 13, color: '#E2E8F0' },
+          font: { size: 13 },
         },
         xaxis: { title: { text: 'Optimizer' } },
         yaxis: { title: { text: 'Iterations' } },
@@ -278,18 +278,15 @@ export function OptimizationDashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner & Shared Benchmark Controls */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      {/* Header & Shared Benchmark Controls */}
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-cyan-700 dark:text-cyan-400">
-              DASHBOARD 02 · NUMERICAL OPTIMIZATION
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              OPTIMIZATION ANALYTICS CENTER
+            <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+              Optimization Analytics
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Explore optimization algorithms, gradient descent and convergence behavior.
+              Compare gradient-based optimization trajectories, Hessian curvature, and empirical convergence rates.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -307,7 +304,7 @@ export function OptimizationDashboardView({
                   label: `${selectedOptimizer.toUpperCase()} (${activePreset.expr})`,
                 })
               }
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               Open in Step Simulator
               <ArrowRight className="h-3.5 w-3.5" />
@@ -315,7 +312,7 @@ export function OptimizationDashboardView({
             <button
               type="button"
               onClick={() => onNavigate('experiments')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-cyan-500/60 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-blue-500/60 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-200"
             >
               Saved Runs ({savedOptRuns.length})
             </button>
@@ -335,7 +332,7 @@ export function OptimizationDashboardView({
                 setPresetIdx(idx);
                 setAlpha(BENCH_PRESETS[idx].alpha);
               }}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             >
               {BENCH_PRESETS.map((p, i) => (
                 <option key={p.expr} value={i}>
@@ -353,7 +350,7 @@ export function OptimizationDashboardView({
               id="od-opt"
               value={selectedOptimizer}
               onChange={(e) => setSelectedOptimizer(e.target.value as OptimizerAlgorithm)}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
             >
               {ALGOS.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -368,7 +365,7 @@ export function OptimizationDashboardView({
               <label htmlFor="od-alpha" className="font-medium text-slate-700 dark:text-slate-300">
                 Shared Learning Rate α
               </label>
-              <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">{alpha.toFixed(3)}</span>
+              <span className="font-mono text-blue-700 dark:text-blue-300 tabular-nums">{alpha.toFixed(3)}</span>
             </div>
             <input
               id="od-alpha"
@@ -378,7 +375,7 @@ export function OptimizationDashboardView({
               step={0.01}
               value={alpha}
               onChange={(e) => setAlpha(Number(e.target.value))}
-              className="mt-3 w-full accent-cyan-600 dark:accent-cyan-500"
+              className="mt-3 w-full accent-blue-700 dark:accent-blue-500"
             />
           </div>
 
@@ -387,7 +384,7 @@ export function OptimizationDashboardView({
               <label htmlFor="od-iter" className="font-medium text-slate-700 dark:text-slate-300">
                 Max Iterations
               </label>
-              <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">{maxIter}</span>
+              <span className="font-mono text-blue-700 dark:text-blue-300 tabular-nums">{maxIter}</span>
             </div>
             <input
               id="od-iter"
@@ -397,13 +394,13 @@ export function OptimizationDashboardView({
               step={10}
               value={maxIter}
               onChange={(e) => setMaxIter(Number(e.target.value))}
-              className="mt-3 w-full accent-cyan-600 dark:accent-cyan-500"
+              className="mt-3 w-full accent-blue-700 dark:accent-blue-500"
             />
           </div>
         </div>
       </section>
 
-      {/* 4 Required Dashboard Overview Cards (Real App Data + Honest Empty States) */}
+      {/* Dashboard Overview Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           label="Total Optimization Runs"
@@ -411,9 +408,9 @@ export function OptimizationDashboardView({
           detail={
             savedOptRuns.length > 0
               ? 'Stored in local Experiment Workspace'
-              : 'Empty state · Save runs in Experiment Workspace'
+              : 'Empty · Save runs in Experiment Workspace'
           }
-          tone="cyan"
+          tone="blue"
         />
         <MetricCard
           label="Best Objective Value"
@@ -454,7 +451,7 @@ export function OptimizationDashboardView({
         />
       </section>
 
-      {/* 4 Required Main Visualizations */}
+      {/* Main Visualizations */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <PlotlyChart data={lossChart.data} layout={lossChart.layout} height={350} />
         <PlotlyChart data={gradChart.data} layout={gradChart.layout} height={350} />
@@ -463,18 +460,18 @@ export function OptimizationDashboardView({
       </section>
 
       {/* Optimizer Performance Breakdown Table */}
-      <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+      <section className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Optimizer Comparison ({activePreset.displayExpr}, X₀ = ({activePreset.x0}, {activePreset.y0}))
           </h3>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            2D continuous runs compare Batch GD, Momentum, RMSProp &amp; Adam; SGD &amp; Mini-Batch GD run on empirical-risk datasets in Machine Learning Studio.
+            2D continuous runs compare Batch GD, Momentum, RMSProp &amp; Adam; SGD &amp; Mini-Batch GD run on empirical-risk datasets in Machine Learning Laboratory.
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left font-mono text-xs tabular-nums">
-            <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+            <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Optimizer</th>
                 <th className="px-4 py-2.5 font-medium">Final Loss</th>
@@ -490,7 +487,7 @@ export function OptimizationDashboardView({
                 <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                   <td className="px-4 py-2.5 font-sans font-semibold">
                     <span
-                      className="mr-2 inline-block h-2 w-2 rounded-full"
+                      className="mr-2 inline-block h-3 w-1 align-middle rounded-xs"
                       style={{ backgroundColor: row.color }}
                     />
                     {row.name}
@@ -525,7 +522,7 @@ export function OptimizationDashboardView({
                           label: `${row.name} (${activePreset.expr})`,
                         })
                       }
-                      className="text-cyan-700 hover:underline dark:text-cyan-400"
+                      className="text-blue-700 hover:underline dark:text-blue-400"
                     >
                       Inspect in Simulator
                     </button>
@@ -537,12 +534,12 @@ export function OptimizationDashboardView({
         </div>
       </section>
 
-      {/* Optimization Tools Directory (6 Required Tools) */}
+      {/* Optimization Tools Directory */}
       <section className="space-y-3">
-        <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
           Optimization Laboratories &amp; Simulators
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-800">
           {OPTIMIZATION_TOOLS.map((tool) => {
             const Icon = tool.icon;
             return (
@@ -550,21 +547,21 @@ export function OptimizationDashboardView({
                 key={tool.title}
                 type="button"
                 onClick={() => onNavigate(tool.id)}
-                className="group flex min-h-[104px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-cyan-500/60 dark:border-slate-800 dark:bg-[#0F141D]"
+                className="group flex flex-col justify-between bg-white p-4 text-left transition-colors hover:bg-slate-50 dark:bg-[#151B26] dark:hover:bg-[#19202D]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {tool.title}
                     </span>
-                    <Icon className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400" />
+                    <Icon className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-blue-700 dark:group-hover:text-blue-400" />
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {tool.desc}
                   </p>
                 </div>
-                <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-cyan-700 dark:text-cyan-400">
-                  Open tool
+                <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400">
+                  Open
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>

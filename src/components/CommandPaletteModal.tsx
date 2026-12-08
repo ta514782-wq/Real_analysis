@@ -48,14 +48,14 @@ export function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 p-4 pt-16 backdrop-blur-xs sm:pt-24"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 p-4 pt-16 sm:pt-24"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Workspace Command Palette"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F141D]"
+        className="w-full max-w-xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-[#151B26]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
@@ -65,7 +65,7 @@ export function CommandPaletteModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to workspace, simulator, theorem, or dashboard..."
+            placeholder="Search modules, theorems, simulators, or tools..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500"
           />
           <button
@@ -78,13 +78,13 @@ export function CommandPaletteModal({
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div className="max-h-80 overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-slate-500">
               No workspaces matched &ldquo;{query}&rdquo;.
             </div>
           ) : (
-            <div className="space-y-1">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {filtered.map((item) => (
                 <button
                   key={item.id}
@@ -93,7 +93,7 @@ export function CommandPaletteModal({
                     onSelectWorkspace(item.id);
                     onClose();
                   }}
-                  className="flex w-full min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-cyan-50 dark:hover:bg-cyan-500/10"
+                  className="flex w-full min-h-[44px] items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-blue-50 dark:hover:bg-slate-800/70"
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
@@ -103,7 +103,7 @@ export function CommandPaletteModal({
                       {item.description}
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] text-cyan-700 dark:text-cyan-400">
+                  <span className="shrink-0 font-mono text-[11px] text-blue-700 dark:text-blue-400">
                     {item.group}
                   </span>
                 </button>

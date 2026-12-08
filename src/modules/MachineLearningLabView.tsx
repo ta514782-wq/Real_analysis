@@ -355,7 +355,6 @@ export function MachineLearningLabView({
         layout: {
           title: {
             text: '6-Optimizer Full-Train Loss Comparison (MSE)',
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: 'Epoch' } },
           yaxis: { title: { text: 'Full Training MSE' }, type: 'log' },
@@ -372,7 +371,7 @@ export function MachineLearningLabView({
           type: 'scatter',
           mode: 'lines',
           name: 'Training MSE',
-          line: { color: '#06B6D4', width: 2.2 },
+          line: { color: '#2563EB', width: 2.2 },
         },
         {
           x: hist.map((h) => h.epoch),
@@ -380,13 +379,12 @@ export function MachineLearningLabView({
           type: 'scatter',
           mode: 'lines',
           name: 'Validation MSE',
-          line: { color: '#F59E0B', width: 2, dash: 'dash' },
+          line: { color: '#D97706', width: 2, dash: 'dash' },
         },
       ],
       layout: {
         title: {
           text: `Train vs Validation Loss Curve (${trainingState.primary.optimizer.toUpperCase()})`,
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Epoch' } },
         yaxis: { title: { text: 'Mean Squared Error (MSE)' } },
@@ -413,7 +411,6 @@ export function MachineLearningLabView({
       layout: {
         title: {
           text: '6-Optimizer Full-Dataset Gradient Norm ||∇L|| Comparison',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: 'Epoch' } },
         yaxis: { title: { text: 'Full-Train ||∇L(w, b)||' }, type: 'log' },
@@ -453,7 +450,7 @@ export function MachineLearningLabView({
             type: 'scatter',
             mode: 'markers',
             name: 'Train Split',
-            marker: { color: '#38BDF8', size: 7, opacity: 0.85 },
+            marker: { color: '#2563EB', size: 7, opacity: 0.85 },
           },
           {
             x: res.xValPrimary,
@@ -461,7 +458,7 @@ export function MachineLearningLabView({
             type: 'scatter',
             mode: 'markers',
             name: 'Validation Split',
-            marker: { color: '#F59E0B', size: 8, symbol: 'diamond' },
+            marker: { color: '#D97706', size: 8, symbol: 'diamond' },
           },
           {
             x: curveX,
@@ -469,13 +466,12 @@ export function MachineLearningLabView({
             type: 'scatter',
             mode: 'lines',
             name: `GD Model (deg=${res.degree})`,
-            line: { color: '#10B981', width: 2.5 },
+            line: { color: '#0D9488', width: 2.5 },
           },
         ],
         layout: {
           title: {
             text: `${targetCol} vs ${inputCols[0]} (Train/Val & Model Fit)`,
-            font: { size: 13, color: '#E2E8F0' },
           },
           xaxis: { title: { text: inputCols[0] } },
           yaxis: { title: { text: targetCol } },
@@ -495,7 +491,7 @@ export function MachineLearningLabView({
           type: 'scatter',
           mode: 'markers',
           name: 'Train Split',
-          marker: { color: '#38BDF8', size: 7, opacity: 0.8 },
+          marker: { color: '#2563EB', size: 7, opacity: 0.8 },
         },
         {
           x: res.yValActual,
@@ -503,7 +499,7 @@ export function MachineLearningLabView({
           type: 'scatter',
           mode: 'markers',
           name: 'Validation Split',
-          marker: { color: '#F59E0B', size: 8, symbol: 'diamond' },
+          marker: { color: '#D97706', size: 8, symbol: 'diamond' },
         },
         {
           x: [minVal, maxVal],
@@ -511,13 +507,12 @@ export function MachineLearningLabView({
           type: 'scatter',
           mode: 'lines',
           name: 'Ideal y = ŷ',
-          line: { color: '#10B981', width: 1.5, dash: 'dot' },
+          line: { color: '#0D9488', width: 1.5, dash: 'dot' },
         },
       ],
       layout: {
         title: {
           text: 'Actual vs Predicted Values',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: { title: { text: `Actual ${targetCol}` } },
         yaxis: { title: { text: `Predicted ${targetCol}` } },
@@ -636,25 +631,22 @@ export function MachineLearningLabView({
 
   return (
     <div className="space-y-6">
-      {/* Studio Banner */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0F141D]">
+      {/* Header */}
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-cyan-700 dark:text-cyan-400">
-              DASHBOARD 03 · SUPERVISED LEARNING &amp; EMPIRICAL RISK
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-              MACHINE LEARNING STUDIO
+            <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+              Machine Learning Laboratory
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Train, analyze and visualize mathematical machine learning models.
+              Train linear, polynomial, and logistic models from scratch with empirical risk diagnostics and 5-fold validation.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSessionTrainedCount((c) => c + 1)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               <Play className="h-3.5 w-3.5" />
               Run / Log Training
@@ -668,7 +660,7 @@ export function MachineLearningLabView({
                     ? !classificationState.result
                     : !trainingState.primary
                 }
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 dark:bg-emerald-500/15 dark:text-emerald-300"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-teal-600/40 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-40 dark:bg-teal-500/15 dark:text-teal-300"
               >
                 <BookmarkPlus className="h-3.5 w-3.5" />
                 Save to Experiment Workspace
@@ -677,7 +669,7 @@ export function MachineLearningLabView({
             <button
               type="button"
               onClick={resetDefaults}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -685,19 +677,19 @@ export function MachineLearningLabView({
           </div>
         </div>
         {savedNotice && (
-          <div className="mt-3 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-            ✓ {savedNotice}
+          <div className="mt-3 rounded-md border border-teal-500/40 bg-teal-50 px-3.5 py-2 text-xs font-medium text-teal-800 dark:bg-teal-950/30 dark:text-teal-300">
+            {savedNotice}
           </div>
         )}
       </section>
 
-      {/* 4 Required Studio Overview Cards */}
+      {/* Overview Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           label="Available Datasets"
           value={String(datasets.length)}
           detail={`${builtinDatasets.length} built-in · ${datasets.length - builtinDatasets.length} uploaded`}
-          tone="cyan"
+          tone="blue"
         />
         <MetricCard
           label="Training Experiments"
@@ -745,7 +737,7 @@ export function MachineLearningLabView({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left Configuration */}
         <div className="space-y-5 xl:col-span-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -768,8 +760,8 @@ export function MachineLearningLabView({
                   onClick={() => switchTaskType('regression')}
                   className={`min-h-[34px] rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
                     taskType === 'regression'
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
                   }`}
                 >
                   Regression (MSE)
@@ -779,8 +771,8 @@ export function MachineLearningLabView({
                   onClick={() => switchTaskType('classification')}
                   className={`min-h-[34px] rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
                     taskType === 'classification'
-                      ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400'
+                      ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400'
                   }`}
                 >
                   Classification (BCE)
@@ -796,7 +788,7 @@ export function MachineLearningLabView({
                 id="ml-dataset"
                 value={selectedDatasetIdx}
                 onChange={(e) => selectDataset(Number(e.target.value))}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               >
                 {datasets.map((ds, idx) => (
                   <option key={ds.name + idx} value={idx}>
@@ -807,7 +799,7 @@ export function MachineLearningLabView({
             </div>
 
             <div>
-              <label className="flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-cyan-500/60 hover:text-cyan-700 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:text-cyan-300">
+              <label className="flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-blue-500/60 hover:text-blue-700 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:text-blue-300">
                 <Upload className="h-3.5 w-3.5" />
                 <span>Upload Custom CSV Dataset</span>
                 <input
@@ -817,12 +809,12 @@ export function MachineLearningLabView({
                   className="hidden"
                 />
               </label>
-              {csvError && <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">✖ {csvError}</p>}
+              {csvError && <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">{csvError}</p>}
 
               {pendingCsv && (
-                <div className="mt-2 space-y-2.5 rounded-lg border border-cyan-500/50 bg-slate-50 p-3 text-xs dark:bg-[#0B0F17]">
+                <div className="mt-2 space-y-2.5 rounded-md border border-blue-500/40 bg-slate-50 p-3 text-xs dark:bg-[#11161F]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-cyan-700 dark:text-cyan-300">
+                    <span className="font-semibold text-blue-700 dark:text-blue-300">
                       CSV Preview · {pendingCsv.dataset.name}
                     </span>
                     <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
@@ -853,7 +845,7 @@ export function MachineLearningLabView({
 
                   <div className="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
                     <table className="w-full text-left font-mono text-[10px] tabular-nums">
-                      <thead className="bg-slate-100 text-slate-600 dark:bg-[#07090E] dark:text-slate-400">
+                      <thead className="bg-slate-100 text-slate-600 dark:bg-[#0D1117] dark:text-slate-400">
                         <tr>
                           {pendingCsv.dataset.headers.map((h) => (
                             <th key={h} className="px-2 py-1">
@@ -880,7 +872,7 @@ export function MachineLearningLabView({
                     <button
                       type="button"
                       onClick={confirmPendingCsv}
-                      className="flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded bg-cyan-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+                      className="flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded bg-blue-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Confirm &amp; Load
@@ -925,7 +917,7 @@ export function MachineLearningLabView({
                         : activeDataset.headers.filter((h) => h !== nextT).slice(0, 1);
                     });
                   }}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   {activeDataset.headers.map((h) => (
                     <option key={h} value={h}>
@@ -943,7 +935,7 @@ export function MachineLearningLabView({
                   id="ml-opt"
                   value={optimizer}
                   onChange={(e) => setOptimizer(e.target.value as MLOptimizerType)}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 >
                   {OPTIMIZER_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -968,8 +960,8 @@ export function MachineLearningLabView({
                         onClick={() => toggleInputCol(h)}
                         className={`min-h-[32px] rounded border px-2.5 py-1 font-mono text-xs transition-colors ${
                           active
-                            ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-400 dark:hover:text-slate-200'
+                            ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                       >
                         {h}
@@ -990,7 +982,7 @@ export function MachineLearningLabView({
                   step="0.01"
                   value={learningRate}
                   onChange={(e) => setLearningRate(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
               <div>
@@ -1005,7 +997,7 @@ export function MachineLearningLabView({
                   step={20}
                   value={epochs}
                   onChange={(e) => setEpochs(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -1021,7 +1013,7 @@ export function MachineLearningLabView({
                     max={128}
                     value={batchSize}
                     onChange={(e) => setBatchSize(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                   />
                 </div>
               )}
@@ -1038,7 +1030,7 @@ export function MachineLearningLabView({
                   step={0.05}
                   value={trainRatio}
                   onChange={(e) => setTrainRatio(Number(e.target.value))}
-                  className="mt-2 w-full accent-cyan-500"
+                  className="mt-2 w-full accent-blue-600"
                 />
               </div>
 
@@ -1055,7 +1047,7 @@ export function MachineLearningLabView({
                     step={1}
                     value={degree}
                     onChange={(e) => setDegree(Number(e.target.value))}
-                    className="mt-2 w-full accent-amber-500"
+                    className="mt-2 w-full accent-amber-600"
                   />
                 </div>
               )}
@@ -1071,7 +1063,7 @@ export function MachineLearningLabView({
                   step="0.01"
                   value={l2Lambda}
                   onChange={(e) => setL2Lambda(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
 
@@ -1085,7 +1077,7 @@ export function MachineLearningLabView({
                   step={1}
                   value={seed}
                   onChange={(e) => setSeed(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
                 />
               </div>
             </div>
@@ -1096,7 +1088,7 @@ export function MachineLearningLabView({
                   type="checkbox"
                   checked={standardize}
                   onChange={(e) => setStandardize(e.target.checked)}
-                  className="accent-cyan-500"
+                  className="accent-blue-600"
                 />
                 Standardize features (fit μ, σ on train split only)
               </label>
@@ -1105,7 +1097,7 @@ export function MachineLearningLabView({
                   type="checkbox"
                   checked={enableKFold}
                   onChange={(e) => setEnableKFold(e.target.checked)}
-                  className="accent-violet-500"
+                  className="accent-violet-600"
                 />
                 Run 5-Fold Cross-Validation pipeline
               </label>
@@ -1115,7 +1107,7 @@ export function MachineLearningLabView({
                     type="checkbox"
                     checked={compareAllOptimizers}
                     onChange={(e) => setCompareAllOptimizers(e.target.checked)}
-                    className="accent-emerald-500"
+                    className="accent-teal-600"
                   />
                   Compare all 6 optimizers (same split, seed, init)
                 </label>
@@ -1126,11 +1118,11 @@ export function MachineLearningLabView({
 
         {/* Exact Objective, Gradients & Learned Equation */}
         {trainingState.primary && (
-          <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Regularized Objective &amp; Learned Model
             </h3>
-            <div className="space-y-1 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="space-y-1 rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <div className="text-[11px] text-slate-600 dark:text-slate-400">
                 Exact Training Objective &amp; Analytical Gradients
               </div>
@@ -1143,7 +1135,7 @@ export function MachineLearningLabView({
                 tex="\nabla_w L = \frac{2}{m}X^\top(\hat{y} - y) + 2\lambda w, \quad \frac{\partial L}{\partial b} = \frac{2}{m}\sum_{i=1}^{m}(\hat{y}_i - y_i)"
               />
             </div>
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <div className="text-[11px] text-slate-600 dark:text-slate-400">Fitted Model (Original Units)</div>
               <MathTex block tex={modelEquationTex} />
             </div>
@@ -1194,7 +1186,7 @@ export function MachineLearningLabView({
                 label="Validation F1-Score"
                 value={classificationState.result.valMetrics.f1.toFixed(4)}
                 detail={`Prec ${classificationState.result.valMetrics.precision.toFixed(2)} · Rec ${classificationState.result.valMetrics.recall.toFixed(2)}`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Val Log-Loss (BCE)"
@@ -1209,7 +1201,7 @@ export function MachineLearningLabView({
             </div>
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="h-[320px] rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="h-[320px] rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                 <h4 className="mb-2 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Binary Cross-Entropy &amp; Val Accuracy
                 </h4>
@@ -1221,15 +1213,15 @@ export function MachineLearningLabView({
                       <YAxis tick={{ fontSize: 11 }} width={42} />
                       <Tooltip />
                       <Legend />
-                      <Line type="monotone" dataKey="trainBce" name="Train BCE" stroke="#06B6D4" dot={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="valBce" name="Val BCE" stroke="#F59E0B" dot={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="valAccuracy" name="Val Accuracy" stroke="#10B981" dot={false} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="trainBce" name="Train BCE" stroke="#2563EB" dot={false} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="valBce" name="Val BCE" stroke="#D97706" dot={false} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="valAccuracy" name="Val Accuracy" stroke="#0D9488" dot={false} isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div className="h-[320px] rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F141D]">
+              <div className="h-[320px] rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#151B26]">
                 <h4 className="mb-2 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Predicted Probability P(y=1) vs Actual Label
                 </h4>
@@ -1239,7 +1231,7 @@ export function MachineLearningLabView({
                       <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.25} />
                       <XAxis type="number" dataKey="actual" name="Actual Class" domain={[-0.2, 1.2]} ticks={[0, 1]} />
                       <YAxis type="number" dataKey="prob" name="P(y=1)" domain={[0, 1]} width={42} />
-                      <ReferenceLine y={0.5} stroke="#10B981" strokeDasharray="4 4" />
+                      <ReferenceLine y={0.5} stroke="#0D9488" strokeDasharray="4 4" />
                       <Tooltip />
                       <Scatter
                         name="Validation Samples"
@@ -1247,7 +1239,7 @@ export function MachineLearningLabView({
                           actual: y,
                           prob: Number(classificationState.result!.yValProb[idx].toFixed(4)),
                         }))}
-                        fill="#06B6D4"
+                        fill="#2563EB"
                         isAnimationActive={false}
                       />
                     </ScatterChart>
@@ -1279,7 +1271,7 @@ export function MachineLearningLabView({
                     : 'NaN'
                 }
                 detail={`Val RMSE = ${trainingState.primary.valMetrics.rmse.toFixed(4)} · Train MSE = ${trainingState.primary.trainMetrics.mse.toFixed(4)}`}
-                tone="cyan"
+                tone="blue"
               />
               <MetricCard
                 label="Validation MAE"
@@ -1306,7 +1298,7 @@ export function MachineLearningLabView({
             </div>
 
             {/* Structured ML Pipeline Summary */}
-            <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-white p-4 text-xs sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-white p-4 text-xs sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-[#151B26]">
               <div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">Dataset Summary</div>
                 <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100 truncate" title={activeDataset.name}>
@@ -1318,7 +1310,7 @@ export function MachineLearningLabView({
               </div>
               <div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">Target Column</div>
-                <div className="mt-0.5 font-mono font-semibold text-cyan-700 dark:text-cyan-300">
+                <div className="mt-0.5 font-mono font-semibold text-blue-700 dark:text-blue-300">
                   {targetCol}
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-400">Regression scalar</div>
@@ -1343,7 +1335,7 @@ export function MachineLearningLabView({
               </div>
               <div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">Evaluation Method</div>
-                <div className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="mt-0.5 font-mono font-semibold text-teal-700 dark:text-teal-400">
                   Hold-out + OLS
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -1353,7 +1345,7 @@ export function MachineLearningLabView({
             </div>
 
             {/* Active Dataset Explorer Preview */}
-            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <div>
                   <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1366,7 +1358,7 @@ export function MachineLearningLabView({
                 <button
                   type="button"
                   onClick={() => setShowDatasetPreview((v) => !v)}
-                  className="min-h-[34px] rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300"
+                  className="min-h-[34px] rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-500/50 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300"
                 >
                   {showDatasetPreview ? 'Hide Rows' : 'Preview Rows'}
                 </button>
@@ -1374,7 +1366,7 @@ export function MachineLearningLabView({
               {showDatasetPreview && (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-mono text-xs tabular-nums">
-                    <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                    <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                       <tr>
                         <th className="px-3 py-2 font-medium">#</th>
                         {activeDataset.headers.map((h) => (
@@ -1429,7 +1421,7 @@ export function MachineLearningLabView({
                 />
 
                 {/* 6-Optimizer Comparison Table */}
-                <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+                <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                     <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                       6-Optimizer Benchmark (α = {learningRate}, {epochs} epochs, seed = {seed})
@@ -1440,7 +1432,7 @@ export function MachineLearningLabView({
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left font-mono text-xs tabular-nums">
-                      <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                      <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                         <tr>
                           <th className="px-4 py-2.5 font-medium">Optimizer</th>
                           <th className="px-4 py-2.5 font-medium">Updates</th>
@@ -1458,7 +1450,7 @@ export function MachineLearningLabView({
                             <tr key={c.meta.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                               <td className="px-4 py-2.5 font-sans font-medium text-slate-900 dark:text-slate-100">
                                 <span
-                                  className="mr-2 inline-block h-2 w-2 rounded-full"
+                                  className="mr-2 inline-block h-3 w-1 align-middle rounded-xs"
                                   style={{ backgroundColor: c.meta.color }}
                                 />
                                 {c.meta.label}
@@ -1474,7 +1466,7 @@ export function MachineLearningLabView({
                                   ? c.result.valMetrics.rmse.toFixed(4)
                                   : 'Diverged'}
                               </td>
-                              <td className="px-4 py-2.5 text-cyan-700 dark:text-cyan-300">
+                              <td className="px-4 py-2.5 text-blue-700 dark:text-blue-300">
                                 {Number.isFinite(c.result.valMetrics.r2)
                                   ? c.result.valMetrics.r2.toFixed(4)
                                   : '—'}
@@ -1488,11 +1480,11 @@ export function MachineLearningLabView({
                                 <span
                                   className={
                                     c.result.status === 'diverged'
-                                      ? 'text-rose-700 dark:text-rose-400'
-                                      : 'text-emerald-700 dark:text-emerald-400'
+                                      ? 'text-red-700 dark:text-red-400'
+                                      : 'text-teal-700 dark:text-teal-400'
                                   }
                                 >
-                                  {c.result.status === 'diverged' ? '✖ Diverged' : '● Complete'}
+                                  {c.result.status === 'diverged' ? 'Diverged' : 'Complete'}
                                 </span>
                               </td>
                             </tr>
@@ -1506,7 +1498,7 @@ export function MachineLearningLabView({
             )}
 
             {/* Parameter Updates Table */}
-            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Training Parameter Updates Log
@@ -1517,7 +1509,7 @@ export function MachineLearningLabView({
               </div>
               <div className="max-h-64 overflow-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="sticky top-0 bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                  <thead className="sticky top-0 bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-2 font-medium">Epoch</th>
                       <th className="px-4 py-2 font-medium">Updates</th>
@@ -1545,7 +1537,7 @@ export function MachineLearningLabView({
                           <td className="px-4 py-2">{row.trainMse.toFixed(4)}</td>
                           <td className="px-4 py-2">{row.valMse.toFixed(4)}</td>
                           <td className="px-4 py-2">{row.bias.toFixed(4)}</td>
-                          <td className="px-4 py-2 text-cyan-700 dark:text-cyan-300">
+                          <td className="px-4 py-2 text-blue-700 dark:text-blue-300">
                             {row.gradNorm.toExponential(2)}
                           </td>
                           {showBatchGradCol && (
@@ -1565,7 +1557,7 @@ export function MachineLearningLabView({
         )}
 
         {enableKFold && kFoldState.result && (
-          <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+          <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
               <div>
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1579,7 +1571,7 @@ export function MachineLearningLabView({
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs tabular-nums">
-                <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-2 font-medium">Fold</th>
                     <th className="px-4 py-2 font-medium">Train / Val</th>
@@ -1592,7 +1584,7 @@ export function MachineLearningLabView({
                     <tr key={f.fold}>
                       <td className="px-4 py-2">Fold {f.fold}</td>
                       <td className="px-4 py-2">{f.nTrain} / {f.nVal}</td>
-                      <td className="px-4 py-2 text-cyan-700 dark:text-cyan-300">{f.primaryMetric.toFixed(4)}</td>
+                      <td className="px-4 py-2 text-blue-700 dark:text-blue-300">{f.primaryMetric.toFixed(4)}</td>
                       <td className="px-4 py-2">{f.secondaryMetric.toFixed(4)}</td>
                     </tr>
                   ))}

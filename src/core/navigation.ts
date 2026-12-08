@@ -3,8 +3,8 @@ export type WorkspaceGroup =
   | 'Mathematical Analysis'
   | 'Optimization'
   | 'Machine Learning'
-  | 'Workspace'
-  | 'CDAO 2027';
+  | 'Research & Applications'
+  | 'Workspace';
 
 export type ActiveWorkspaceId =
   | 'overview'
@@ -32,9 +32,7 @@ export type ActiveWorkspaceId =
   | 'roadmap'
   | 'research'
   | 'practical_apps'
-  | 'impact'
-  | 'presentation'
-  | 'readiness';
+  | 'impact';
 
 export interface WorkspaceMeta {
   id: ActiveWorkspaceId;
@@ -51,7 +49,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Overview',
     shortLabel: 'Overview',
     group: 'Overview',
-    description: 'Central GradAI overview, saved experiments summary, and quick launches.',
+    description: 'Central workspace summary, saved experiments, and module directory.',
     keywords: ['home', 'dashboard', 'summary', 'start', 'overview'],
   },
   {
@@ -59,7 +57,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Mathematical Analysis',
     shortLabel: 'Analysis',
     group: 'Mathematical Analysis',
-    description: 'MATHEMATICAL ANALYSIS LAB — Explore functions, derivatives, limits, sequences, and proofs.',
+    description: 'Explore mathematical functions, symbolic derivatives, limits, sequences, and proofs.',
     keywords: ['analysis', 'calculus', 'overview', 'real analysis'],
   },
   {
@@ -112,7 +110,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
   },
   {
     id: 'theory_taylor',
-    label: 'Taylor Approximation Lab',
+    label: 'Taylor Series Lab',
     shortLabel: 'Taylor Lab',
     group: 'Mathematical Analysis',
     description: 'Taylor polynomials (k = 1..5) and Lagrange remainder error bounds.',
@@ -123,7 +121,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Proof Laboratory',
     shortLabel: 'Proofs',
     group: 'Mathematical Analysis',
-    description: 'Step-by-step MATH 303 proof walkthroughs and reasoning checks.',
+    description: 'Step-by-step Real Analysis proof walkthroughs and reasoning checks.',
     keywords: ['proof', 'theorem', 'cauchy', 'rolle', 'monotone'],
   },
   {
@@ -139,7 +137,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Optimization Analytics',
     shortLabel: 'Opt Analytics',
     group: 'Optimization',
-    description: 'OPTIMIZATION ANALYTICS CENTER — Compare GD, Momentum, RMSProp, and Adam convergence.',
+    description: 'Compare Batch GD, Momentum, RMSProp, and Adam convergence trajectories.',
     keywords: ['optimization', 'dashboard', 'benchmark', 'curves', 'analytics'],
   },
   {
@@ -147,7 +145,7 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Gradient Descent Simulator',
     shortLabel: 'GD Sim',
     group: 'Optimization',
-    description: 'Interactive step-by-step 1D/2D Gradient Descent, Subgradient mode, and event console.',
+    description: 'Interactive step-by-step 1D/2D Gradient Descent, Subgradient mode, and trace console.',
     keywords: ['gradient descent', 'simulator', 'playback', 'subgradient', 'step'],
   },
   {
@@ -155,8 +153,8 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
     label: 'Multivariable 3D Lab',
     shortLabel: '3D Lab',
     group: 'Optimization',
-    description: '3D surfaces, contour paths, vector fields, and multi-optimizer race.',
-    keywords: ['3d', 'surface', 'contour', 'multivariable', 'vector field'],
+    description: '3D surfaces, contour paths, gradient magnitude heatmaps, and multi-optimizer race.',
+    keywords: ['3d', 'surface', 'contour', 'multivariable', 'vector field', 'heatmap'],
   },
   {
     id: 'hessian',
@@ -176,99 +174,83 @@ export const WORKSPACE_CATALOG: WorkspaceMeta[] = [
   },
   {
     id: 'ml',
-    label: 'Machine Learning',
+    label: 'ML Studio',
     shortLabel: 'ML Studio',
     group: 'Machine Learning',
-    description: 'MACHINE LEARNING STUDIO — CSV import, regression training from scratch, and evaluation metrics.',
-    keywords: ['machine learning', 'regression', 'csv', 'mse', 'r2', 'ridge'],
+    description: 'CSV dataset import, from-scratch regression & logistic training, and evaluation metrics.',
+    keywords: ['machine learning', 'regression', 'csv', 'mse', 'r2', 'ridge', 'classification'],
   },
   {
     id: 'neuralnet',
     label: 'Backprop Neural Net',
     shortLabel: 'Backprop',
     group: 'Machine Learning',
-    description: 'Inspect 1→3(tanh)→1 chain-rule gradients, finite-difference check, and optimizer fits.',
+    description: 'Inspect 1→H→1 chain-rule gradients, finite-difference check, and optimizer fits.',
     keywords: ['neural network', 'backpropagation', 'tanh', 'chain rule'],
+  },
+  {
+    id: 'research',
+    label: 'Documentation & Models',
+    shortLabel: 'Docs',
+    group: 'Research & Applications',
+    description: 'Mathematical model documentation, notebook notation glossary, and 4-dataset benchmarks.',
+    keywords: ['documentation', 'models', 'benchmarks', 'methodology', 'notation'],
+  },
+  {
+    id: 'practical_apps',
+    label: 'Applications',
+    shortLabel: 'Applications',
+    group: 'Research & Applications',
+    description: 'Interactive applied modeling workflows executing optimization and regression solvers live.',
+    keywords: ['practical', 'applications', 'cost', 'housing', 'calibration', 'stability'],
+  },
+  {
+    id: 'impact',
+    label: 'Performance & Validation',
+    shortLabel: 'Validation',
+    group: 'Research & Applications',
+    description: 'Measured benchmark indicators, precision comparisons, and analytical reproducibility checks.',
+    keywords: ['performance', 'validation', 'baseline', 'target', 'metrics', 'reproducibility'],
   },
   {
     id: 'experiments',
     label: 'Experiment Workspace',
     shortLabel: 'Experiments',
     group: 'Workspace',
-    description: 'EXPERIMENT WORKSPACE — Save, manage, compare, and export mathematical and ML experiments.',
+    description: 'Save, manage, compare, and export mathematical and machine learning experiments.',
     keywords: ['experiments', 'save', 'compare', 'csv', 'history', 'workspace'],
   },
   {
-    id: 'reports',
-    label: 'PDF & CSV Reports',
-    shortLabel: 'Reports',
-    group: 'Workspace',
-    description: 'Generate multi-page academic PDF reports and formula-safe CSV logs.',
-    keywords: ['pdf', 'report', 'export', 'csv'],
-  },
-  {
     id: 'verification',
-    label: 'Mathematical Verification',
+    label: 'Verification Center',
     shortLabel: 'Verify',
     group: 'Workspace',
     description: 'Live 28-test automated verification runner for Real Analysis, CAS, optimization, and ML.',
     keywords: ['tests', 'verification', 'qa', 'audit'],
   },
   {
-    id: 'settings',
-    label: 'Settings & Preferences',
-    shortLabel: 'Settings',
+    id: 'reports',
+    label: 'PDF & CSV Reports',
+    shortLabel: 'Reports',
     group: 'Workspace',
-    description: 'Theme selector, default solver parameters, and local storage management.',
-    keywords: ['settings', 'theme', 'dark', 'light', 'preferences'],
+    description: 'Generate multi-page laboratory PDF reports and formula-safe CSV iteration logs.',
+    keywords: ['pdf', 'report', 'export', 'csv'],
   },
   {
     id: 'roadmap',
-    label: 'Architecture Roadmap',
-    shortLabel: 'Roadmap',
+    label: 'Architecture Overview',
+    shortLabel: 'Architecture',
     group: 'Workspace',
-    description: 'Complete 7-stage architecture breakdown and module inventory.',
+    description: 'Module architecture breakdown and mathematical subsystem inventory.',
     keywords: ['roadmap', 'stages', 'architecture'],
   },
   {
-    id: 'research',
-    label: 'Research & Model Docs',
-    shortLabel: 'Research',
-    group: 'CDAO 2027',
-    description: 'Problem statement, KaTeX model documentation, and 4-dataset reproducible benchmarks.',
-    keywords: ['research', 'models', 'benchmarks', 'problem', 'methodology', 'cdao'],
-  },
-  {
-    id: 'practical_apps',
-    label: 'Practical Applications',
-    shortLabel: 'Applied Lab',
-    group: 'CDAO 2027',
-    description: 'Interactive applied case studies executing optimization and regression solvers live.',
-    keywords: ['practical', 'applications', 'cost', 'housing', 'calibration', 'stability'],
-  },
-  {
-    id: 'impact',
-    label: 'Impact & Performance',
-    shortLabel: 'Impact',
-    group: 'CDAO 2027',
-    description: 'Measured vs projected indicators, baselines, targets, and analytical reproducibility check.',
-    keywords: ['impact', 'performance', 'baseline', 'target', 'metrics', 'reproducibility'],
-  },
-  {
-    id: 'presentation',
-    label: 'CDAO Presentation',
-    shortLabel: 'Present',
-    group: 'CDAO 2027',
-    description: '14-step interactive CDAO 2027 competition walkthrough with live inline simulator.',
-    keywords: ['presentation', 'demo', 'pitch', 'slides', 'cdao', 'olympiad'],
-  },
-  {
-    id: 'readiness',
-    label: 'Readiness Self-Audit',
-    shortLabel: 'Readiness',
-    group: 'CDAO 2027',
-    description: 'CDAO 2027 6-category rubric self-assessment, checklist, and library attributions.',
-    keywords: ['readiness', 'rubric', 'checklist', 'attribution', 'license', 'audit'],
+    id: 'settings',
+    label: 'Settings',
+    shortLabel: 'Settings',
+    group: 'Workspace',
+    description: 'Theme preference, default solver parameters, and local browser storage management.',
+    keywords: ['settings', 'theme', 'dark', 'light', 'preferences'],
   },
 ];
 
@@ -277,8 +259,8 @@ export const WORKSPACE_GROUPS: WorkspaceGroup[] = [
   'Mathematical Analysis',
   'Optimization',
   'Machine Learning',
+  'Research & Applications',
   'Workspace',
-  'CDAO 2027',
 ];
 
 export const PRIMARY_DASHBOARD_IDS: ActiveWorkspaceId[] = [

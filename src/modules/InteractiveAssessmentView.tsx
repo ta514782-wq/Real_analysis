@@ -224,7 +224,7 @@ export function InteractiveAssessmentView() {
             setSelectedAnswers({});
             setRevealedHints({});
           }}
-          className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0F141D] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
+          className="flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-[#151B26] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset Answers
@@ -235,13 +235,13 @@ export function InteractiveAssessmentView() {
         <MetricCard
           label="Questions Answered"
           value={`${stats.answered} / ${stats.total}`}
-          tone="cyan"
+          tone="blue"
         />
         <MetricCard
           label="Correct Answers"
           value={String(stats.correct)}
           detail={stats.answered > 0 ? `${stats.pct}% accuracy on attempted` : 'Select an option below'}
-          tone={stats.correct > 0 ? 'emerald' : 'default'}
+          tone={stats.correct > 0 ? 'teal' : 'default'}
         />
         <MetricCard
           label="Topic Filter"
@@ -259,8 +259,8 @@ export function InteractiveAssessmentView() {
             onClick={() => setTopicFilter(t)}
             className={`min-h-[38px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
               topicFilter === t
-                ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0F141D] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#151B26] dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             {t}
@@ -278,7 +278,7 @@ export function InteractiveAssessmentView() {
           return (
             <div
               key={q.id}
-              className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]"
+              className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
@@ -299,7 +299,7 @@ export function InteractiveAssessmentView() {
               <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{q.prompt}</div>
 
               {q.latex && (
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#0B0F17]">
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-[#11161F]">
                   <MathTex block tex={q.latex} />
                 </div>
               )}
@@ -316,14 +316,14 @@ export function InteractiveAssessmentView() {
                   const isThisChosen = chosen === idx;
                   const isThisCorrect = idx === q.correctIndex;
                   let cls =
-                    'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100';
+                    'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100';
                   if (isAnswered) {
                     if (isThisCorrect) {
-                      cls = 'border-emerald-500/60 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200';
+                      cls = 'border-teal-600/60 bg-teal-50 text-teal-900 dark:bg-teal-950/30 dark:text-teal-200';
                     } else if (isThisChosen) {
                       cls = 'border-rose-500/60 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200';
                     } else {
-                      cls = 'border-slate-200/70 bg-slate-50/60 text-slate-500 dark:border-slate-800/60 dark:bg-[#0B0F17]/50 dark:text-slate-500';
+                      cls = 'border-slate-200/70 bg-slate-50/60 text-slate-500 dark:border-slate-800/60 dark:bg-[#11161F]/50 dark:text-slate-500';
                     }
                   }
 
@@ -349,12 +349,12 @@ export function InteractiveAssessmentView() {
                 <div
                   className={`flex items-start gap-2 rounded border px-3 py-2.5 text-xs ${
                     isCorrect
-                      ? 'border-emerald-500/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200'
+                      ? 'border-teal-600/30 bg-teal-50 text-teal-900 dark:bg-teal-950/20 dark:text-teal-200'
                       : 'border-rose-500/30 bg-rose-50 text-rose-900 dark:bg-rose-950/20 dark:text-rose-200'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
                   ) : (
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   )}

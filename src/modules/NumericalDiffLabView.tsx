@@ -76,7 +76,7 @@ export function NumericalDiffLabView() {
         type: 'scatter',
         mode: 'lines+markers',
         name: 'Float64 Forward O(h)',
-        line: { color: '#F59E0B', width: 2 },
+        line: { color: '#D97706', width: 2 },
       },
       {
         x: hs,
@@ -86,7 +86,7 @@ export function NumericalDiffLabView() {
         type: 'scatter',
         mode: 'lines+markers',
         name: 'Float64 Backward O(h)',
-        line: { color: '#A78BFA', width: 2, dash: 'dot' },
+        line: { color: '#7C3AED', width: 2, dash: 'dot' },
       },
       {
         x: hs,
@@ -96,7 +96,7 @@ export function NumericalDiffLabView() {
         type: 'scatter',
         mode: 'lines+markers',
         name: 'Float64 Central O(h²)',
-        line: { color: '#06B6D4', width: 2.5 },
+        line: { color: '#2563EB', width: 2.5 },
       },
     ];
 
@@ -109,7 +109,7 @@ export function NumericalDiffLabView() {
         type: 'scatter',
         mode: 'lines+markers',
         name: '64-Digit BigNumber Central',
-        line: { color: '#10B981', width: 2.5, dash: 'dashdot' },
+        line: { color: '#0D9488', width: 2.5, dash: 'dashdot' },
       });
     }
 
@@ -120,7 +120,6 @@ export function NumericalDiffLabView() {
           text: showBigNumber
             ? 'IEEE-754 Float64 Cancellation vs 64-Digit BigNumber Precision'
             : 'Truncation vs IEEE-754 Round-Off Error Across Step Size h',
-          font: { size: 13, color: '#E2E8F0' },
         },
         xaxis: {
           title: { text: 'Step Size h (log scale)' },
@@ -139,7 +138,7 @@ export function NumericalDiffLabView() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Configuration */}
       <div className="space-y-5 xl:col-span-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#151B26]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -156,7 +155,7 @@ export function NumericalDiffLabView() {
                 setProbeX(1.2);
                 setStepHExp(-3);
               }}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-600"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-600"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -174,8 +173,8 @@ export function NumericalDiffLabView() {
                 }}
                 className={`min-h-[38px] truncate rounded border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
                   exprInput === p.expr
-                    ? 'border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0B0F17] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                    ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500/60 dark:bg-blue-500/15 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11161F] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
                 }`}
               >
                 {p.label}
@@ -193,7 +192,7 @@ export function NumericalDiffLabView() {
                 type="text"
                 value={exprInput}
                 onChange={(e) => setExprInput(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -207,7 +206,7 @@ export function NumericalDiffLabView() {
                 step="0.1"
                 value={probeX}
                 onChange={(e) => setProbeX(Number(e.target.value))}
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#07090E] dark:text-slate-100"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#0D1117] dark:text-slate-100"
               />
             </div>
 
@@ -216,7 +215,7 @@ export function NumericalDiffLabView() {
                 <label htmlFor="nd-h" className="font-medium text-slate-700 dark:text-slate-300">
                   Step Size h = 10^{stepHExp}
                 </label>
-                <span className="font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">
+                <span className="font-mono text-blue-700 dark:text-blue-400 tabular-nums">
                   {currentH.toExponential(0)}
                 </span>
               </div>
@@ -228,7 +227,7 @@ export function NumericalDiffLabView() {
                 step={1}
                 value={stepHExp}
                 onChange={(e) => setStepHExp(Number(e.target.value))}
-                className="mt-1.5 w-full accent-cyan-600 dark:accent-cyan-500"
+                className="mt-1.5 w-full accent-blue-600 dark:accent-blue-500"
               />
             </div>
             <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs text-slate-700 dark:text-slate-300">
@@ -236,7 +235,7 @@ export function NumericalDiffLabView() {
                 type="checkbox"
                 checked={showBigNumber}
                 onChange={(e) => setShowBigNumber(e.target.checked)}
-                className="accent-emerald-500"
+                className="accent-teal-600"
               />
               Overlay 64-digit BigNumber arithmetic (eliminates float64 cancellation)
             </label>
@@ -244,16 +243,16 @@ export function NumericalDiffLabView() {
         </div>
 
         {/* Formulas & Precision Explanation */}
-        <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#0F141D]">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-[#151B26]">
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Finite-Difference Formulas
           </h3>
           {analysisState.data && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#0B0F17]">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#11161F]">
               <MathTex block tex={`f'(x) = ${analysisState.data.dfDxLatex}`} />
             </div>
           )}
-          <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#0B0F17]">
+          <div className="space-y-1.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-[#11161F]">
             <MathTex block tex="D^+_h f(x) = \frac{f(x+h)-f(x)}{h} = f'(x) + \mathcal{O}(h)" />
             <MathTex block tex="D^-_h f(x) = \frac{f(x)-f(x-h)}{h} = f'(x) + \mathcal{O}(h)" />
             <MathTex block tex="D^c_h f(x) = \frac{f(x+h)-f(x-h)}{2h} = f'(x) + \mathcal{O}(h^2)" />
@@ -287,13 +286,13 @@ export function NumericalDiffLabView() {
                 label="Symbolic Exact f'(x)"
                 value={fmtFixed(singleComparison.exactSymbolic, 8)}
                 detail={`at x = ${probeX}`}
-                tone={Number.isFinite(singleComparison.exactSymbolic) ? 'emerald' : 'rose'}
+                tone={Number.isFinite(singleComparison.exactSymbolic) ? 'teal' : 'rose'}
               />
               <MetricCard
                 label="Central Difference"
                 value={fmtFixed(singleComparison.central, 8)}
                 detail={`Err = ${fmtExp(singleComparison.centralError, 2)}`}
-                tone={Number.isFinite(singleComparison.central) ? 'cyan' : 'amber'}
+                tone={Number.isFinite(singleComparison.central) ? 'blue' : 'amber'}
               />
               <MetricCard
                 label="Forward Difference"
@@ -314,7 +313,7 @@ export function NumericalDiffLabView() {
               height={390}
             />
 
-            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D]">
+            <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26]">
               <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Step-Size Error Comparison Table
@@ -322,13 +321,13 @@ export function NumericalDiffLabView() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs tabular-nums">
-                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#0B0F17] dark:text-slate-400">
+                  <thead className="bg-slate-50 text-slate-600 dark:bg-[#11161F] dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">h</th>
                       <th className="px-4 py-2.5 font-medium">Float64 Forward Err</th>
                       <th className="px-4 py-2.5 font-medium">Float64 Central Err</th>
                       {showBigNumber && (
-                        <th className="px-4 py-2.5 font-medium text-emerald-700 dark:text-emerald-400">
+                        <th className="px-4 py-2.5 font-medium text-teal-700 dark:text-teal-400">
                           64-Digit Central Err
                         </th>
                       )}
@@ -343,17 +342,17 @@ export function NumericalDiffLabView() {
                           key={row.h}
                           className={
                             Math.abs(row.h - currentH) < currentH * 0.1
-                              ? 'bg-cyan-50 text-cyan-900 dark:bg-cyan-500/15 dark:text-cyan-200'
+                              ? 'bg-blue-50 text-blue-900 dark:bg-blue-500/15 dark:text-blue-200'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
                           }
                         >
                           <td className="px-4 py-2">{row.h.toExponential(0)}</td>
                           <td className="px-4 py-2">{fmtExp(row.forwardError, 3)}</td>
-                          <td className="px-4 py-2 text-cyan-700 dark:text-cyan-300">
+                          <td className="px-4 py-2 text-blue-700 dark:text-blue-400">
                             {fmtExp(row.centralError, 3)}
                           </td>
                           {showBigNumber && (
-                            <td className="px-4 py-2 text-emerald-700 dark:text-emerald-400">
+                            <td className="px-4 py-2 text-teal-700 dark:text-teal-400">
                               {bigRow ? fmtExp(bigRow.bigCentralErr, 3) : '—'}
                             </td>
                           )}

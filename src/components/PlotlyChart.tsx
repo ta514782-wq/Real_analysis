@@ -13,8 +13,8 @@ interface PlotlyChartProps {
 
 function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
   return {
-    paper_bgcolor: isDark ? '#0F141D' : '#FFFFFF',
-    plot_bgcolor: isDark ? '#0B0F17' : '#F8FAFC',
+    paper_bgcolor: isDark ? '#151B26' : '#FFFFFF',
+    plot_bgcolor: isDark ? '#0D1117' : '#F8FAFC',
     font: {
       family: 'IBM Plex Sans, system-ui, sans-serif',
       color: isDark ? '#CBD5E1' : '#1E293B',
@@ -22,7 +22,7 @@ function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
     },
     margin: { t: 40, r: 22, b: 48, l: 54 },
     xaxis: {
-      gridcolor: isDark ? '#1E293B' : '#E2E8F0',
+      gridcolor: isDark ? '#212936' : '#E2E8F0',
       zerolinecolor: isDark ? '#334155' : '#94A3B8',
       tickfont: {
         family: 'JetBrains Mono, monospace',
@@ -31,7 +31,7 @@ function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
       },
     },
     yaxis: {
-      gridcolor: isDark ? '#1E293B' : '#E2E8F0',
+      gridcolor: isDark ? '#212936' : '#E2E8F0',
       zerolinecolor: isDark ? '#334155' : '#94A3B8',
       tickfont: {
         family: 'JetBrains Mono, monospace',
@@ -40,8 +40,8 @@ function getBaseLayout(isDark: boolean): Partial<Plotly.Layout> {
       },
     },
     legend: {
-      bgcolor: isDark ? 'rgba(15, 20, 29, 0.88)' : 'rgba(255, 255, 255, 0.92)',
-      bordercolor: isDark ? '#1E293B' : '#E2E8F0',
+      bgcolor: isDark ? 'rgba(21, 27, 38, 0.90)' : 'rgba(255, 255, 255, 0.94)',
+      bordercolor: isDark ? '#212936' : '#E2E8F0',
       borderwidth: 1,
       font: { size: 11, color: isDark ? '#CBD5E1' : '#1E293B' },
     },
@@ -57,8 +57,8 @@ function adaptColorForTheme(color: unknown, isDark: boolean): string | undefined
   if (!isDark && upper === '#F59E0B') {
     return '#B45309';
   }
-  if (!isDark && upper === '#38BDF8') {
-    return '#0284C7';
+  if (!isDark && (upper === '#38BDF8' || upper === '#06B6D4')) {
+    return '#1D4ED8';
   }
   return color;
 }
@@ -86,7 +86,9 @@ export function PlotlyChart({
             ...layout.title,
             font: {
               ...(layout.title.font ?? {}),
-              color: adaptColorForTheme(layout.title.font?.color, isDark) ?? (isDark ? '#E2E8F0' : '#0F172A'),
+              color:
+                adaptColorForTheme(layout.title.font?.color, isDark) ??
+                (isDark ? '#E2E8F0' : '#0F172A'),
             },
           }
         : layout?.title;
@@ -99,23 +101,23 @@ export function PlotlyChart({
       ? {
           scene: {
             ...rawScene,
-            bgcolor: isDark ? '#0B0F17' : '#F8FAFC',
+            bgcolor: isDark ? '#0D1117' : '#F8FAFC',
             xaxis: {
               ...((rawScene.xaxis as Record<string, unknown>) ?? {}),
-              gridcolor: isDark ? '#1E293B' : '#CBD5E1',
-              backgroundcolor: isDark ? '#0B0F17' : '#F8FAFC',
+              gridcolor: isDark ? '#212936' : '#CBD5E1',
+              backgroundcolor: isDark ? '#0D1117' : '#F8FAFC',
               color: isDark ? '#CBD5E1' : '#334155',
             },
             yaxis: {
               ...((rawScene.yaxis as Record<string, unknown>) ?? {}),
-              gridcolor: isDark ? '#1E293B' : '#CBD5E1',
-              backgroundcolor: isDark ? '#0B0F17' : '#F8FAFC',
+              gridcolor: isDark ? '#212936' : '#CBD5E1',
+              backgroundcolor: isDark ? '#0D1117' : '#F8FAFC',
               color: isDark ? '#CBD5E1' : '#334155',
             },
             zaxis: {
               ...((rawScene.zaxis as Record<string, unknown>) ?? {}),
-              gridcolor: isDark ? '#1E293B' : '#CBD5E1',
-              backgroundcolor: isDark ? '#0B0F17' : '#F8FAFC',
+              gridcolor: isDark ? '#212936' : '#CBD5E1',
+              backgroundcolor: isDark ? '#0D1117' : '#F8FAFC',
               color: isDark ? '#CBD5E1' : '#334155',
             },
           },
@@ -182,7 +184,7 @@ export function PlotlyChart({
       id={chartId}
       ref={containerRef}
       style={{ height }}
-      className={`w-full overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F141D] ${className}`}
+      className={`w-full overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#151B26] ${className}`}
     />
   );
 }
